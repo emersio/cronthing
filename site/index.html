@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cronthing: put your agents on a clock</title>
-<meta name="description" content="cronthing runs Claude Code, Codex and shell jobs on your own machines and shows every run on one calendar.">
+<meta name="description" content="cronthing runs Claude Code, Codex and shell jobs on your own machines, and puts their schedule in the calendar app you already use.">
 <link rel="icon" type="image/png" href="images/icon-32.png">
 <style>
 @font-face { font-family: Hanken; src: url(fonts/HankenGrotesk.woff2) format("woff2"); font-weight: 100 900; }
@@ -76,6 +76,17 @@ pre { overflow-x: auto; font: 400 var(--sm)/1.75 var(--mono); }
 .see p { max-width: 56ch; margin: 24px 0 0; }
 .see img { display: block; width: 100%; height: auto; margin-top: 44px; border-radius: 14px; box-shadow: 0 24px 60px #0a133038; }
 
+.own { background: var(--day); padding-top: 40px; }
+.own .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 72px; align-items: center; }
+.own p { max-width: 46ch; margin-top: 24px; }
+.agenda { margin: 0; padding: 26px 30px 30px; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px #0a133038; }
+.agenda figcaption { margin-bottom: 14px; font-weight: 800; }
+.agenda ul { list-style: none; }
+.agenda li { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; padding: 5px 0; font-size: var(--sm); }
+.agenda time { font-weight: 600; }
+.agenda span { padding: 10px 16px; border-radius: 7px; background: #e8ebf2; color: #33406f; }
+.agenda .ours { border-left: 6px solid var(--app); background: color-mix(in srgb, var(--app) 14%, #fff); color: var(--ink); font-weight: 700; }
+
 .miss { background: linear-gradient(var(--day), #f6b27c 130px, var(--dusk) 300px); padding-top: 400px; color: #fff; }
 .miss p { max-width: 60ch; margin-top: 24px; text-wrap: pretty; }
 .miss .segments input:checked + span { background: #fff; color: var(--dusk); }
@@ -112,7 +123,7 @@ footer span { margin-right: auto; }
   header { padding: 14px 20px; gap: 18px; } header nav { gap: 18px; } header nav a:not(:last-child) { display: none; }
   h1 { font-size: 13.4vw; } .day { padding: 0 20px 20px; }
   .segments span { padding-inline: 11px; font-size: var(--sm); } .job span { display: none; } .job { padding-right: 9px; } .job i { display: none !important; }
-  .write .wrap, .start .wrap { grid-template-columns: minmax(0, 1fr); } .file { padding: 22px 20px; }
+  .write .wrap, .own .wrap, .start .wrap { grid-template-columns: minmax(0, 1fr); } .agenda { padding: 20px; } .file { padding: 22px 20px; }
   #stage { height: 320px; } .switches { grid-template-columns: 1fr 1fr; } .toggle { padding: 12px 14px; } .toggle:nth-child(-n + 2) { border-bottom: 1px solid #0a133026; } .toggle:nth-child(2) { border-right: 0; }
   .account { grid-template-columns: minmax(0, 1fr); } #log { height: 400px; }
   .see .shot { overflow-x: auto; } .see img { width: 820px; max-width: none; }
@@ -130,7 +141,7 @@ footer span { margin-right: auto; }
   </header>
   <div class="pitch">
     <h1><span>Put your agents</span><span>on a <svg class="clock" viewBox="6 4 52 56.5" role="img" aria-label="clock"><path fill="currentColor" fill-rule="evenodd" d="M6 30a26 26 0 0 1 52 0v12a10 10 0 0 1-8 9.8V56a4.5 4.5 0 0 1-9 0V52H23v4a4.5 4.5 0 0 1-9 0V51.8A10 10 0 0 1 6 42ZM49 28a17 17 0 1 0-34 0a17 17 0 1 0 34 0Z"/><g stroke="currentColor" stroke-width="4.6" stroke-linecap="round"><path id="hour" d="M32 28V20.5"/><path id="minute" d="M32 28V15.5" stroke-width="3.4"/></g></svg></span></h1>
-    <p>cronthing runs Claude Code, Codex and shell jobs on your own machines, and shows every run on one calendar.</p>
+    <p>cronthing runs Claude Code, Codex and shell jobs on your own machines, and puts their schedule in the calendar app you already use.</p>
     <a class="go" href="#start">Install cronthing</a>
   </div>
   <div class="day">
@@ -143,7 +154,7 @@ footer span { margin-right: auto; }
 <section class="write"><div class="wrap">
   <div>
     <h2>Say what should happen, and when</h2>
-    <p>A job is a short file: a schedule, a time zone and a prompt. Agents start with read-only access unless you allow more.</p>
+    <p>A job is a short file: a schedule, a time zone and a prompt. Claude Code and Codex start with read-only access unless you allow more. Any other agent with a command line runs as a shell job, which always has full access.</p>
     <fieldset class="segments" id="adapter" aria-label="What runs the job">
       <label><input type="radio" name="a" value="claude-code" checked><span>Claude Code</span></label><label><input type="radio" name="a" value="codex"><span>Codex</span></label><label><input type="radio" name="a" value="shell"><span>Shell</span></label>
     </fieldset>
@@ -160,6 +171,25 @@ footer span { margin-right: auto; }
     <label><input type="radio" name="l" value="grid" checked><span>Grid</span></label><label><input type="radio" name="l" value="timetable"><span>Timetable</span></label><label><input type="radio" name="l" value="ledger"><span>Ledger</span></label>
   </fieldset></div>
   <div class="shot"><img id="shot" src="images/calendar-grid.webp" width="2160" height="1350" loading="lazy" alt="The cronthing calendar with a week of jobs in the grid layout"></div>
+</div></section>
+
+<section class="own" id="own"><div class="wrap">
+  <div>
+    <h2>Your agents, in your own calendar</h2>
+    <p>Subscribe once from Apple Calendar, Google Calendar, Outlook, Thunderbird or any other app that takes a calendar link. Jobs appear beside your meetings, and when a schedule changes, your calendar follows.</p>
+    <p>The link carries job names and times, never prompts or logs.</p>
+    <p><a href="guide.html#see-jobs-in-your-calendar-app">See how to subscribe</a></p>
+  </div>
+  <figure class="agenda">
+    <figcaption>Wednesday</figcaption>
+    <ul>
+      <li><time>07:00</time><span class="ours" style="--app:#7a3da8">Inbox summary</span></li>
+      <li><time>09:30</time><span>Dentist</span></li>
+      <li><time>10:00</time><span class="ours" style="--app:#117a2b">Dependency check</span></li>
+      <li><time>13:00</time><span>Lunch with Sam</span></li>
+      <li><time>16:00</time><span class="ours" style="--app:#117a2b">Draft the changelog</span></li>
+    </ul>
+  </figure>
 </div></section>
 
 <section class="miss" id="recover"><div class="wrap">

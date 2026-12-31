@@ -1,6 +1,6 @@
 # cronthing
 
-cronthing is a self-hosted scheduler: a hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. A calendar page shows every planned time and every run with its log.
+cronthing is a self-hosted scheduler: a hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. Any other agent with a command line runs as a shell job, which always has full access. A calendar page shows every planned time and every run with its log, and the schedule also appears in the calendar app you already use.
 
 The hub keeps its database and logs on your machine, in `~/.cronthing`. cronthing sends nothing to a service of its own.
 
@@ -50,6 +50,22 @@ For the calendar, print a sign-in link and open it in a browser on the same comp
 ```sh
 cronthing owner link
 ```
+
+## In your calendar app
+
+Subscribe once, and your agents' jobs appear beside your meetings in Apple Calendar, Google Calendar, Outlook, Thunderbird or any other app that takes a calendar link. An app on the hub's computer can use this address:
+
+```
+http://127.0.0.1:4270/calendar.ics
+```
+
+An online service such as Google Calendar needs a hub with a [public address](docs/reference.md#reach-the-hub-from-outside) and a private link:
+
+```sh
+cronthing feed link https://cron.example.com
+```
+
+The feed carries job names, ids and scheduled times, not how the runs ended. Each app decides how often it looks for changes. [See jobs in your calendar app](docs/reference.md#see-jobs-in-your-calendar-app) has the details.
 
 ## Guide
 
