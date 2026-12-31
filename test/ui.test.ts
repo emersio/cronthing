@@ -9,6 +9,7 @@ import { parseSpec } from '../src/spec.ts'
 import { SKY } from '../src/ui-sky.ts'
 import type { Stop } from '../src/ui-sky.ts'
 import { style } from '../src/ui-style.ts'
+import { theme } from '../src/ui-theme.ts'
 import { contrast, signedIn, startHub } from './helpers.ts'
 
 interface Route {
@@ -35,7 +36,7 @@ interface Calendar {
   originOf(run: { origin: string | null; imported: boolean; reportedBy: string | null }, platform: string): string
   helloJob(zone: string): string
   skyAt(stops: Stop[], minute: number): [number, number, number]
-  inkOn(colour: [number, number, number]): string
+  inkOn(color: [number, number, number]): string
   hourRows(events: object[], now: number | null): number[]
   failures(events: object[]): { count: number; newest: { jobId: string } | null }
   ledgerOf(events: object[], now: number): { completed: LedgerDay[]; upcoming: LedgerDay[] }
@@ -61,30 +62,45 @@ test('the page is served under a policy that allows only its own script and styl
   const html = await response.text()
   assert.equal(response.status, 200)
   assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8')
-  const only = (tag: string) => {
-    const found = [...html.matchAll(new RegExp(`<${tag}>([^]*?)</${tag}>`, 'g'))]
-    assert.equal(found.length, 1, tag)
-    return found[0]![1]!
-  }
+  const all = (tag: string) => [...html.matchAll(new RegExp(`<${tag}>([^]*?)</${tag}>`, 'g'))].map((found) => found[1]!)
+  const scripts = all('script')
+  const styles = all('style')
+  assert.deepEqual([scripts.length, styles.length], [2, 1])
   const hash = (text: string) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`
   assert.equal(
     response.headers.get('content-security-policy'),
-    `default-src 'none'; script-src ${hash(only('script'))}; style-src ${hash(only('style'))}; connect-src 'self'; ` +
+    `default-src 'none'; script-src ${scripts.map(hash).join(' ')}; style-src ${hash(styles[0]!)}; connect-src 'self'; ` +
       "img-src 'self'; font-src data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   )
   const withoutFont = html.replace(/url\(data:font\/woff2;base64,[\w+/=]+\)/, '')
   assert.notEqual(withoutFont, html)
   assert.deepEqual(withoutFont.match(/(?:https?:)?\/\/[\w.-]+/g), ['http://www.w3.org'])
   assert.doesNotMatch(html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\sstyle=/)
-  new Script(only('script'))
+  for (const script of scripts) new Script(script)
 })
 
 test('the page has one row for itself, one for the week and one for the apps', async () => {
   const html = await (await (await signedIn(await startHub()))('/')).text()
   const at = (id: string) => html.indexOf(` id="${id}"`)
-  const order = ['views', 'sign-out', 'bar', 'failed', 'layout', 'key', 'days', 'calendar'].map(at)
+  const order = ['views', 'theme', 'sign-out', 'bar', 'failed', 'layout', 'key', 'days', 'calendar'].map(at)
   assert.ok(order.every((place, index) => place > (order[index - 1] ?? 0)), String(order))
   assert.equal(at('summary'), -1)
+})
+
+test('the picked appearance wins over the system, and without one the system decides', () => {
+  const shown = (saved: string | null, matches: boolean) => {
+    const root = { dataset: {} as { theme?: string } }
+    const meta = { content: '' }
+    const document = { documentElement: root, querySelector: () => meta }
+    const localStorage = { getItem: () => saved }
+    const matchMedia = () => ({ matches, addEventListener() {} })
+    new Function('document', 'localStorage', 'matchMedia', 'addEventListener', theme)(document, localStorage, matchMedia, () => {})
+    return [root.dataset.theme, meta.content]
+  }
+  const [light, dark] = [['light', '#edf3fc'], ['dark', '#0a1330']]
+  assert.deepEqual([shown(null, false), shown(null, true)], [light, dark])
+  assert.deepEqual([shown('system', true), shown('neon', false)], [dark, light])
+  assert.deepEqual([shown('light', true), shown('dark', false)], [light, dark])
 })
 
 test('the mark stands beside the name in the header', async () => {
@@ -142,10 +158,7 @@ test('the page can be installed: its manifest names icons the hub serves', async
     theme_color: '#edf3fc',
     background_color: '#edf3fc',
   })
-  assert.deepEqual(
-    [...html.matchAll(/<meta name="theme-color" media="\(prefers-color-scheme: (\w+)\)" content="([^"]+)">/g)].map((found) => found.slice(1)),
-    [['light', manifest.theme_color], ['dark', '#0a1330']],
-  )
+  assert.ok(html.includes(`<meta name="theme-color" content="${manifest.theme_color}">`))
   assert.deepEqual(icons.map(({ sizes }: { sizes: string }) => sizes), ['192x192', '512x512'])
   assert.equal(link('icon'), '/icon-32.png')
   const tab = { src: link('icon'), sizes: '32x32', type: 'image/png', purpose: 'any maskable' }
@@ -188,10 +201,10 @@ test('runs of a day never cover each other or leave the day', () => {
 test('text on the sky is readable at every minute, in both looks', () => {
   for (const stops of [SKY.dark, SKY.light]) {
     for (let minute = 0; minute < 1440; minute++) {
-      const colour = skyAt(stops, minute)
-      const ink = inkOn(colour)
+      const color = skyAt(stops, minute)
+      const ink = inkOn(color)
       assert.ok(['#000', '#fff'].includes(ink))
-      assert.ok(contrast(colour, ink === '#fff' ? [255, 255, 255] : [0, 0, 0]) >= 4.5, `${minute}`)
+      assert.ok(contrast(color, ink === '#fff' ? [255, 255, 255] : [0, 0, 0]) >= 4.5, `${minute}`)
     }
   }
 })

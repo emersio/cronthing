@@ -7,7 +7,7 @@ const at = (path: string) => new URL(`../${path}`, import.meta.url)
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const slug = (title: string) => title.toLowerCase().replace(/[^\w\- ]/g, '').replaceAll(' ', '-')
 const FLAGS: Record<string, string> = { wrap: ' class="wrap"', zone: ' data-zone', output: ' data-out' }
-const SITE = '../site/'
+const SITE = '../website/'
 
 export function imageSize(file: URL): [width: number, height: number] {
   const bytes = readFileSync(file)
@@ -95,8 +95,8 @@ export function renderGuide(): string {
       return ''
     },
   )
-  const content = renderContent(readFileSync(at('docs/reference.md'), 'utf8'), slots, (src) => imageSize(at(`site/${src}`)))
+  const content = renderContent(readFileSync(at('docs/reference.md'), 'utf8'), slots, (src) => imageSize(at(`website/${src}`)))
   return page.replace('<!-- guide:content -->\n', () => content)
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) writeFileSync(at('site/guide.html'), renderGuide())
+if (process.argv[1] === fileURLToPath(import.meta.url)) writeFileSync(at('website/guide.html'), renderGuide())

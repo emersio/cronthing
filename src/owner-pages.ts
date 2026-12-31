@@ -1,7 +1,8 @@
 import type { LinkKind, LoginKind } from './store.ts'
 import { htmlHeaders } from './ui.ts'
 import { mark } from './ui-icons.ts'
-import { base, paper } from './ui-style.ts'
+import { base } from './ui-style.ts'
+import { themeHead } from './ui-theme.ts'
 
 const style = `${base}
 :root {
@@ -13,8 +14,8 @@ const style = `${base}
   --help: #2c3868;
   --fade: #a9d4f3 0, #c6e2f7 38%, #e6f1fa calc(100% - 220px), #fbe9da calc(100% - 120px), #fbcfa6 calc(100% - 38px), #f9bd86 100%;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+@media screen {
+  :root[data-theme=dark] {
     --field: #0a1330b3;
     --edge: #ffffff8c;
     --main: #ffc46b;
@@ -211,8 +212,7 @@ const ownerPage = ({ title, heading = title, body, script, large }: OwnerPage) =
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="${paper.light}">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="${paper.dark}">
+${themeHead}
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <style>${style}</style>
 </head>

@@ -7,12 +7,12 @@ const file = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 const render = (markdown: string, slots: Record<string, string> = {}) => renderContent(markdown, slots, () => [40, 30])
 
 test('the guide page is the one built from the reference', () => {
-  assert.equal(file('site/guide.html'), renderGuide(), 'site/guide.html is stale, run npm run build:guide')
+  assert.equal(file('website/guide.html'), renderGuide(), 'website/guide.html is stale, run npm run build:guide')
 })
 
 test('the landing page and the README link to sections the guide has', () => {
   const guide = renderGuide()
-  const fromPage = [...file('site/index.html').matchAll(/href="guide\.html#([^"]+)"/g)]
+  const fromPage = [...file('website/index.html').matchAll(/href="guide\.html#([^"]+)"/g)]
   const fromReadme = [...file('README.md').matchAll(/\(docs\/reference\.md#([^)]+)\)/g)]
   assert.ok(fromPage.length > 0 && fromReadme.length > 0)
   for (const [, id] of [...fromPage, ...fromReadme]) assert.ok(guide.includes(`<section id="${id}"`), id)
@@ -61,12 +61,12 @@ test('a quote becomes a note and a table scrolls', () => {
 })
 
 test('images become a figure with their sizes, a caption and a pair', () => {
-  const one = render('## A\n\n### B\n\n![A run](../site/images/run.webp)\n*It **failed**.*\n')
+  const one = render('## A\n\n### B\n\n![A run](../website/images/run.webp)\n*It **failed**.*\n')
   assert.match(one, /<figure><img src="images\/run\.webp" width="40" height="30" alt="A run" loading="lazy"><figcaption>It <strong>failed<\/strong>.<\/figcaption><\/figure>/)
-  const two = render('## A\n\n### B\n\n![Dark](../site/images/dark.webp)\n![Phone](../site/images/phone.webp)\n')
+  const two = render('## A\n\n### B\n\n![Dark](../website/images/dark.webp)\n![Phone](../website/images/phone.webp)\n')
   assert.match(two, /<figure><div class="pair"><img src="images\/dark\.webp"[^>]*><img src="images\/phone\.webp"[^>]*><\/div><\/figure>/)
-  assert.throws(() => render('## A\n\n### B\n\nSee ![A run](../site/images/run.webp) here.\n'), /an image shares its paragraph only with other images and one caption/)
-  assert.throws(() => render('## A\n\n### B\n\n![A run](https://example.com/run.webp)\n'), /the image https:\/\/example\.com\/run\.webp is not below \.\.\/site\//)
+  assert.throws(() => render('## A\n\n### B\n\nSee ![A run](../website/images/run.webp) here.\n'), /an image shares its paragraph only with other images and one caption/)
+  assert.throws(() => render('## A\n\n### B\n\n![A run](https://example.com/run.webp)\n'), /the image https:\/\/example\.com\/run\.webp is not below \.\.\/website\//)
 })
 
 test('a slot comment is replaced by its piece of the page, and other HTML is refused', () => {
@@ -77,6 +77,6 @@ test('a slot comment is replaced by its piece of the page, and other HTML is ref
 })
 
 test('the size of a picture is read from its file', () => {
-  assert.deepEqual(imageSize(new URL('../site/images/calendar-grid.webp', import.meta.url)), [2160, 1350])
-  assert.deepEqual(imageSize(new URL('../site/images/calendar-phone.webp', import.meta.url)), [780, 1560])
+  assert.deepEqual(imageSize(new URL('../website/images/calendar-grid.webp', import.meta.url)), [2160, 1350])
+  assert.deepEqual(imageSize(new URL('../website/images/calendar-phone.webp', import.meta.url)), [780, 1560])
 })

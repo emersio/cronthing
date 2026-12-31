@@ -14,6 +14,18 @@ const spec = parseSpec({ id: 'backup', name: 'Backup', schedule: '0 3 * * *', mo
 const t1 = new Date('2026-01-01T00:00:00Z')
 const t2 = new Date('2026-01-02T00:00:00Z')
 
+test('app colors saved under the old key are kept', () => {
+  const path = join(dir, 'colors.db')
+  openStore(path).close()
+  const db = new DatabaseSync(path)
+  const saved = { picked: { shell: '#00ff00' }, given: { aider: '#1763ae' } }
+  db.prepare("INSERT INTO meta (key, value) VALUES ('app_colours', ?)").run(JSON.stringify(saved))
+  db.close()
+  const store = openStore(path)
+  assert.deepEqual(store.getColors(), saved)
+  store.close()
+})
+
 test('a reopened database keeps its jobs', () => {
   const path = join(dir, 'reopen.db')
   const first = openStore(path)

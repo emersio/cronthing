@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { parseSpec, specHash } from '../src/spec.ts'
 
-const run = { adapter: 'claude-code', prompt: 'Summarise mail' }
+const run = { adapter: 'claude-code', prompt: 'Summarize mail' }
 const trigger = { name: 'Mail Digest!', schedule: '0 7 * * *', mode: 'trigger', run }
 const observe = { name: 'Backup', schedule: '0 3 * * *', mode: 'observe', platform: 'github-actions' }
 const sha = (text: string) => createHash('sha256').update(text).digest('hex')
@@ -21,7 +21,7 @@ test('a trigger job gets the defaults and the adapter as platform', () => {
     catchup: 'skip',
     run: {
       adapter: 'claude-code',
-      prompt: 'Summarise mail',
+      prompt: 'Summarize mail',
       labels: [],
       timeoutMs: 900_000,
       maxAttempts: 1,
@@ -51,7 +51,7 @@ test('given values are kept', () => {
   assert.equal(spec.catchup, 'all')
   assert.deepEqual(spec.run, {
     adapter: 'claude-code',
-    prompt: 'Summarise mail',
+    prompt: 'Summarize mail',
     cwd: '~/inbox',
     labels: ['home'],
     timeoutMs: 21_600_000,

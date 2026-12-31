@@ -152,7 +152,7 @@ runner_pid=$!
 check 'the runner connects' grep -q 'connected to http' runner.out
 check 'the runner is listed' eval 'cronthing runners | grep smoke-remote | grep -q "remote.*connected"'
 check 'a job for the label is added' add faraway 'echo from the remote runner' 'labels: [remote]'
-check 'the labelled job is queued' run faraway
+check 'the labeled job is queued' run faraway
 check 'the remote runner completes it' prints '"state":"ok"' get /api/jobs/faraway
 check 'the run names the remote runner' prints '"runnerName":"smoke-remote"' get /api/jobs/faraway
 check 'its log reached the hub' prints 'from the remote runner' cronthing logs faraway

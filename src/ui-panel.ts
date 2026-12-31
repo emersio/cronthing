@@ -29,7 +29,7 @@ function renderDrawer() {
   if (isNew && !sameJob) allRuns = false
 
   $('job-name').textContent = ready?.name ?? summary?.name ?? route.job
-  show($('job-facts'), [ready?.spec, ready?.mirror, known.plan?.colours], () => ready && [
+  show($('job-facts'), [ready?.spec, ready?.mirror, known.plan?.colors], () => ready && [
     platformLabel(ready.spec.platform),
     el('span', null, ready.spec.mode === 'observe' ? 'its own platform runs it' : 'run by cronthing'),
     !ready.spec.enabled && el('span', null, stoppedBy(ready)),
@@ -61,9 +61,9 @@ const stoppedBy = ({ source, mirror }) => (source === 'import' && mirror?.state 
 function tintHeader() {
   const { style } = $('drawer-header')
   const at = Date.parse(route.at)
-  const colour = Number.isNaN(at) ? null : skyAt(dark.matches ? SKY.dark : SKY.light, minuteOf(at))
-  style.background = colour ? 'rgb(' + colour.join(' ') + ')' : ''
-  style.color = colour ? inkOn(colour) : ''
+  const color = Number.isNaN(at) ? null : skyAt(isDark() ? SKY.dark : SKY.light, minuteOf(at))
+  style.background = color ? 'rgb(' + color.join(' ') + ')' : ''
+  style.color = color ? inkOn(color) : ''
 }
 
 function renderOccurrence(detail) {

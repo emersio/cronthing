@@ -1,0 +1,23 @@
+@font-face { font-family: Hanken; src: url(fonts/HankenGrotesk.woff2) format("woff2"); font-weight: 100 900; }
+:root {
+  color-scheme: light dark;
+  --page: #fff; --wash: #edf3fc; --text: #101b48; --muted: #4a5786; --line: #101b4829; --accent: #8a4500;
+  --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media screen and (prefers-color-scheme: dark) { :root { --page: #0a1330; --wash: #15204b; --text: #eef3ff; --muted: #aebbe0; --line: #ffffff2e; --accent: #ffc46b; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 1.0625rem/1.6 Hanken, sans-serif; }
+header, main, footer { width: min(720px, 100% - 48px); margin-inline: auto; }
+header { padding: 24px 0; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
+.brand svg { width: 34px; }
+h1 { margin-top: 40px; font-size: clamp(2.25rem, 6vw, 3.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; }
+h2 { margin-top: 44px; font-size: 1.5rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+p, ul { margin-top: 14px; }
+ul { padding-left: 1.3em; } li { margin-top: 8px; } li::marker { color: var(--muted); }
+.updated { color: var(--muted); }
+code { padding: 1px 5px; border-radius: 5px; background: var(--wash); font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
+footer { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 80px; padding: 20px 0 48px; border-top: 1px solid var(--line); font-size: 0.9375rem; }

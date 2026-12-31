@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to use cronthing</title>
 <meta name="description" content="Install cronthing, write jobs, read the calendar, add machines and fix what goes wrong.">
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1330" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="images/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face { font-family: Hanken; src: url(fonts/HankenGrotesk.woff2) format("woff2"); font-weight: 100 900; }
 :root {
@@ -67,6 +70,7 @@ figure { margin-top: 24px; } figure img { display: block; width: 100%; height: a
 .menu { display: none; }
 @media (min-width: 901px) { li code { white-space: nowrap; } }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) 24%; gap: 20px; align-items: end; }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 8px; }
 footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--sm); }
 @media (max-width: 900px) {
   .frame { display: block; } html { scroll-padding-top: 76px; }
@@ -166,7 +170,7 @@ timezone: Europe/Berlin
 mode: trigger
 run:
   adapter: claude-code
-  prompt: Summarise the open questions in inbox.md
+  prompt: Summarize the open questions in inbox.md
   cwd: ~/notes
   timeout: 10m</pre>
 <p>To use Codex, change <code>adapter</code> to <code>codex</code>. Three things decide whether an agent job works:</p>
@@ -317,8 +321,8 @@ run:
 <figure><img src="images/calendar-grid.webp" width="2160" height="1350" alt="The calendar in the grid layout" loading="lazy"><figcaption>Grid: the week by the hour. The dark line is now.</figcaption></figure>
 <figure><img src="images/calendar-timetable.webp" width="2160" height="1350" alt="The calendar in the timetable layout" loading="lazy"><figcaption>Timetable: one row for each hour in which something runs.</figcaption></figure>
 <figure><img src="images/calendar-ledger.webp" width="2160" height="1350" alt="The calendar in the ledger layout" loading="lazy"><figcaption>Ledger: what ran on the left, what is still to come on the right.</figcaption></figure>
-<p>Above the calendar, click an app&#39;s name to highlight its jobs, or its colour to change it on all your devices. A count of failures in the week shown appears beside the date. Your browser can install the page as an app, which works while the hub is up.</p>
-<p>The page follows your light or dark setting, and shows one day at a time on a phone.</p>
+<p>Above the calendar, click an app&#39;s name to highlight its jobs, or its color to change it on all your devices. A count of failures in the week shown appears beside the date. Your browser can install the page as an app, which works while the hub is up.</p>
+<p>The page follows your system&#39;s light or dark setting until you pick Light or Dark at the top, which this browser then remembers. It shows one day at a time on a phone.</p>
 <figure><div class="pair"><img src="images/calendar-dark.webp" width="2160" height="1350" alt="The calendar in dark mode" loading="lazy"><img src="images/calendar-phone.webp" width="780" height="1560" alt="The calendar on a phone, showing one day" loading="lazy"></div></figure>
 <h3 id="what-the-marks-mean">What the marks mean</h3>
 <div class="scroll"><table>
@@ -916,7 +920,7 @@ npm link</pre>
 npm run build:binary</pre>
 <p>This writes <code>dist/cronthing</code>, one file of about 110 MB that needs neither Node nor this repository. It takes the same commands and reads the same data as the version that runs on Node.</p>
 </section>
-<footer>cronthing is licensed under the GNU Affero General Public License, version 3 only.</footer>
+<footer>cronthing is licensed under the GNU Affero General Public License, version 3 only. <nav aria-label="Legal and feedback"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></nav></footer>
 </main>
 </div>
 <script>

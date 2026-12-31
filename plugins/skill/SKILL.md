@@ -28,7 +28,7 @@ When the user wants something done regularly and no platform runs it yet, call `
   "mode": "trigger",
   "run": {
     "adapter": "claude-code",
-    "prompt": "Summarise the open questions in inbox.md",
+    "prompt": "Summarize the open questions in inbox.md",
     "cwd": "/home/me/notes",
     "timeout": "10m"
   }

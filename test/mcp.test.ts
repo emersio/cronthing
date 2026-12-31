@@ -20,7 +20,7 @@ const inbox = (run: Record<string, unknown> = {}, overrides: Record<string, unkn
   name: 'Inbox',
   schedule: '0 * * * *',
   mode: 'trigger',
-  run: { adapter: 'claude-code', prompt: 'Summarise the inbox', ...run },
+  run: { adapter: 'claude-code', prompt: 'Summarize the inbox', ...run },
   ...overrides,
 })
 const seen = (overrides: Record<string, unknown> = {}) => ({
@@ -338,7 +338,7 @@ test('list_jobs finds a next time up to a year ahead', async () => {
 
 test('show_job gives the newest runs of a job the user added, without its spec', async () => {
   const { store, api, clock, call, reachHour, claim } = await besideAnotherJob()
-  const prompt = 'Summarise the hidden inbox'
+  const prompt = 'Summarize the hidden inbox'
   store.putJob(parseSpec(inbox({ prompt })), 'cli', clock())
   reachHour(1)
   await api.complete(await claim(), { status: 'ok', exitCode: 0, summary: 'three open questions', adapterVersion: '1' })
