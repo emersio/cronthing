@@ -1,6 +1,6 @@
 # cronthing
 
-cronthing is a self-hosted scheduler: a hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. A calendar page shows every planned time and every run with its log, and the schedule also appears in the calendar app you already use.
+cronthing is a self-hosted scheduler: a hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. Any other agent with a command line runs as a shell job, which always has full access. A calendar page shows every planned time and every run with its log, and the schedule also appears in the calendar app you already use.
 
 The hub keeps its database and logs on your machine, in `~/.cronthing`. cronthing sends nothing to a service of its own.
 
