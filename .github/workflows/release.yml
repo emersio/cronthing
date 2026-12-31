@@ -18,7 +18,7 @@ jobs:
             asset: cronthing-linux-x64
           - runner: ubuntu-24.04-arm
             asset: cronthing-linux-arm64
-          - runner: macos-26
+          - runner: blacksmith-6vcpu-macos-latest
             asset: cronthing-darwin-arm64
     runs-on: ${{ matrix.runner }}
     steps:
