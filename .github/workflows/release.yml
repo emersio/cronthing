@@ -39,3 +39,37 @@ jobs:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
           if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci --omit=dev --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - run: |
+          cp scripts/install.sh release/
+          bun=$(node -p "require('./package-lock.json').packages['node_modules/bun'].version")
+          {
+            cat LICENSE licenses/*
+            npm ls --omit=dev --all --parseable | tail -n +2 | sort -u | while read -r package; do
+              printf '\n=== %s\n\n' "${package##*node_modules/}"
+              find "$package" -maxdepth 1 -type f \( -iname 'licen[sc]e*' -o -iname 'copying*' \) -exec cat {} +
+            done
+            printf '\n=== bun\n\n'
+            curl -fsSL "https://raw.githubusercontent.com/oven-sh/bun/bun-v$bun/LICENSE.md"
+          } >release/LICENSES.txt
+          (cd release && sha256sum cronthing-* >SHA256SUMS)
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes release/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false
