@@ -102,9 +102,9 @@ footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line);
 </section>
 
 <section id="install" data-group="Start"><h2>Install cronthing</h2>
-<p>On Linux, macOS or WSL, on an x64 or arm64 machine:</p>
+<p>On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:</p>
 <pre class="wrap">curl -fsSL https://github.com/emersio/cronthing/releases/latest/download/install.sh | sh</pre>
-<p>This puts one file, <code>cronthing</code>, in <code>~/.local/bin</code>. It needs neither Node nor <code>sudo</code>. If that folder is not first on your <code>PATH</code>, the installer says so and leaves your shell files alone. To install somewhere else, set <code>CRONTHING_INSTALL_DIR</code>. cronthing does not run on Windows itself, or on Alpine and other musl systems.</p>
+<p>This puts one file, <code>cronthing</code>, in <code>~/.local/bin</code>. It needs neither Node nor <code>sudo</code>. If that folder is not first on your <code>PATH</code>, the installer says so and leaves your shell files alone. To install somewhere else, set <code>CRONTHING_INSTALL_DIR</code>. cronthing does not run on Windows itself, or on Alpine and other musl systems. There is no build for Intel Macs.</p>
 <p>To run agent jobs, <code>claude</code> or <code>codex</code> must be installed and signed in on the machine that runs them.</p>
 <h3>Update</h3>
 <pre>cronthing update</pre>

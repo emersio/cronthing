@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import fsPromises from 'node:fs/promises'
 import { syncBuiltinESMExports } from 'node:module'
 import { homedir } from 'node:os'
@@ -79,7 +79,7 @@ async function start(
 test('a shell job runs to ok in its own directory with versions and log', async (t) => {
   const { store, dataDir, finished } = await start(t, [[shellJob('job', { prompt: 'pwd; echo err >&2' }), OCCURRENCE]])
   const run = await finished()
-  const cwd = join(dataDir, 'runs/job/2026-01-01T00-00-00.000Z-1')
+  const cwd = join(realpathSync(dataDir), 'runs/job/2026-01-01T00-00-00.000Z-1')
   assert.deepEqual(
     [run.status, run.reason, run.summary, run.exitCode, run.runnerId, run.adapterVersion, run.agentVersion],
     ['ok', null, `${cwd}\n`, 0, 'local', '0.2.0', 'posix'],

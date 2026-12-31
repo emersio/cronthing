@@ -18,8 +18,6 @@ jobs:
             asset: cronthing-linux-x64
           - runner: ubuntu-24.04-arm
             asset: cronthing-linux-arm64
-          - runner: macos-26-intel
-            asset: cronthing-darwin-x64
           - runner: macos-26
             asset: cronthing-darwin-arm64
     runs-on: ${{ matrix.runner }}
