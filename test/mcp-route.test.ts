@@ -43,6 +43,9 @@ test('an approved app uses the five tools and its use is recorded', async () => 
   assert.notEqual((await client.callTool({ name: 'register_job', arguments: job })).isError, true)
   assert.equal(hub.store.getJob('seen')!.source, 'mcp')
   assert.deepEqual(hub.store.listAgentUse(), [{ clientId, userId: claims(accessToken).sub, lastUsedAt: now.toISOString() }])
+  const report = { id: 'seen', status: 'ok', occurrence: '2026-01-01T03:00:00Z' }
+  assert.notEqual((await client.callTool({ name: 'report_run', arguments: report })).isError, true)
+  assert.equal(hub.store.getRun('seen', '2026-01-01T03:00:00.000Z')!.reportedBy, clientId)
 })
 
 test("an app's token stops working once its approval is gone", async () => {

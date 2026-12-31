@@ -74,6 +74,8 @@ test('the approval page names the app, who named it and where it returns', async
   assert.equal(html.includes('<b>Sly'), false)
   assert.ok(html.includes('The app gave this name itself. Nobody has checked it.'))
   assert.ok(html.includes('localhost:9999'))
+  assert.ok(html.includes('<p>It cannot read logs, the prompts of jobs you added, or what the jobs it adds find.</p>'))
+  assert.doesNotMatch(html, /secrets/)
 
   const tampered = new URLSearchParams(page.search)
   tampered.set('redirect_uri', 'https://evil.example/')
@@ -82,10 +84,10 @@ test('the approval page names the app, who named it and where it returns', async
   assert.equal((await browser(hub.url)(page.pathname + page.search)).status, 400)
 })
 
-test('the approval page says when the name comes from a published document', () => {
-  const html = consentPage({ app: 'Claude Code', documented: true, returnHost: 'localhost' })
-  assert.ok(html.includes('The name comes from a document its maker published.'))
-  assert.equal(html.includes('Nobody has checked it'), false)
+test('the approval page names the host of the document a name comes from, and says nobody checked it', () => {
+  const html = consentPage({ app: 'Claude Code', document: 'https://apps.example:8443/claude/<i>.json', returnHost: 'localhost' })
+  assert.ok(html.includes('<p class="care">The name comes from a document at <b>apps.example:8443</b>. Nobody has checked it.</p>'))
+  assert.doesNotMatch(html, /its maker|gave this name itself|<i>/)
 })
 
 test('denying an app sends it back without a code', async () => {

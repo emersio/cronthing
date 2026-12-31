@@ -97,7 +97,7 @@ test('times from before a schedule took effect are not recorded as missed', () =
 test('a missed time that already has a run keeps it and does not stop the tick', () => {
   const store = openStore(':memory:')
   const observe = { id: 'job', name: 'Job', schedule: '*/15 * * * *', mode: 'observe', platform: 'cron' }
-  store.reportRun(store.putJob(parseSpec(observe), 'cli', at(0)), iso(30 * MINUTE), 'ok', null, at(0))
+  store.reportRun(store.putJob(parseSpec(observe), 'cli', at(0)), iso(30 * MINUTE), 'ok', null, 'app-1', at(0))
   store.putJob(job(), 'cli', at(0))
   tick(store, at(HOUR))
   assert.deepEqual(
@@ -268,6 +268,8 @@ test('an unclaimed schedule lease is skipped when the next occurrence becomes du
     endedAt: iso(30 * MINUTE),
     exitCode: null,
     logPath: null,
+    reportedBy: null,
+    imported: false,
   })
   store.close()
 })
@@ -315,6 +317,7 @@ test('an expired lease is offered again and fails once attempts run out', () => 
     attempt: 1,
     runnerId: 'runner-1',
     adapter: 'shell',
+    source: 'cli',
     startedAt: iso(15 * MINUTE),
     endedAt: iso(16 * MINUTE + 1),
     outcome: 'expired',
@@ -374,6 +377,8 @@ test('a retry discarded by disabling its job leaves the earlier attempt as a fai
       endedAt: iso(16 * MINUTE + 1),
       exitCode: null,
       logPath: 'logs/job/2026-01-01T00-15-00.000Z.log',
+      reportedBy: null,
+      imported: false,
     })
     store.close()
   }

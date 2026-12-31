@@ -88,7 +88,7 @@ function renderOccurrence(detail) {
     ]
   })
   if (!run) return
-  renderRunDetails(run, detail.hash)
+  renderRunDetails(run, detail)
   if (run.attempts.length > 0) renderLog()
 }
 
@@ -111,11 +111,12 @@ function attemptRow({ attempt, runnerName, adapter, startedAt, endedAt, outcome,
   )
 }
 
-function renderRunDetails(run, hash) {
+function renderRunDetails(run, { hash, spec }) {
   const only = run.attempts.length === 1 ? run.attempts[0] : null
-  $('run-hint').textContent = [only && 'on ' + only.runnerName, run.origin ?? 'reported'].filter(Boolean).join(', ')
+  const origin = originOf(run, spec.platform)
+  $('run-hint').textContent = [only && 'on ' + only.runnerName, origin].filter(Boolean).join(', ')
   show($('run-facts'), [run, hash], () => facts([
-    ['Origin', run.origin ?? 'reported'],
+    ['Origin', origin],
     ['Runner', only?.runnerName],
     ['Adapter', only?.adapter],
     ['Started', run.startedAt && exactMoment(run.startedAt)],

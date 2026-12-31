@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { LINK_SPENT } from './auth.ts'
 import type { HubAuth } from './auth.ts'
 import { coloursOf, meetApps, pickColour } from './colours.ts'
-import { dropUnapprovedApps, hasMetadataDocument, plainName, returnPlace } from './grants.ts'
+import { appName, documentOf, dropUnapprovedApps, plainName, returnPlace } from './grants.ts'
 import { isConnected, originalWarning, runnerApi, unclaimedReason } from './hub.ts'
 import type { HubOptions } from './hub.ts'
 import { calendarFeed } from './ical.ts'
@@ -222,8 +222,8 @@ function signInListener(store: Store, auth: HubAuth, clock: () => Date): (path: 
       if (!clientId || !returnAddress || !(await verifyOAuthQueryParams(query, secret))) return sendPage(400, staleRequestPage)
       const headers = fromNodeHeaders(request.headers)
       const client = await auth.api.getOAuthClientPublic({ query: { client_id: clientId }, headers })
-      const documented = hasMetadataDocument(clientId)
-      sendPage(200, consentPage({ app: plainName(client.client_name ?? clientId), documented, returnHost: returnPlace(returnAddress) }))
+      const document = documentOf(clientId)
+      sendPage(200, consentPage({ app: plainName(client.client_name ?? clientId), document, returnHost: returnPlace(returnAddress) }))
     } catch (error) {
       if (isAPIError(error)) return sendPage(400, staleRequestPage)
       console.error('approval page failed:', error)
@@ -297,6 +297,8 @@ export function hubListener(store: Store, options: HubOptions & { auth?: HubAuth
       attempts: (lease?.attempts ?? []).map((attempt) => ({ ...attempt, runnerName: names.get(attempt.runnerId)! })),
       summary: run?.summary ?? null,
       reason: run?.reason ?? null,
+      imported: run?.imported ?? false,
+      reportedBy: run?.reportedBy ? (auth ? appName(auth, run.reportedBy) : run.reportedBy) : null,
       specHash: (run ?? lease)!.specHash,
       adapterVersion: run?.adapterVersion ?? null,
       agentVersion: run?.agentVersion ?? null,

@@ -25,7 +25,7 @@ interface App {
 export interface Grant {
   id: string
   app: string
-  identifiedBy: 'metadata document' | 'self-registered'
+  identifiedBy: string
   returnHost: string
   approvedAt: string
   lastUsedAt: string | null
@@ -50,7 +50,12 @@ function returnHostOf(address: string): string {
   return returnPlace(url.href)
 }
 
-export const hasMetadataDocument = (clientId: string) => clientId.startsWith('https://')
+export const documentOf = (clientId: string) => (clientId.startsWith('https://') ? clientId : null)
+
+export function appName(auth: HubAuth, clientId: string): string {
+  const app = auth.options.database.prepare('SELECT name FROM oauthClient WHERE clientId = ?').get(clientId)
+  return plainName((app?.name as string | null | undefined) ?? clientId)
+}
 
 export async function hasGrant(auth: HubAuth, clientId: string, userId: string, issuedAt: Date): Promise<boolean> {
   const { adapter } = await auth.$context
@@ -73,7 +78,7 @@ export async function listGrants(auth: HubAuth, store: Store): Promise<Grant[]> 
     return {
       id,
       app: plainName(name ?? clientId),
-      identifiedBy: hasMetadataDocument(clientId) ? 'metadata document' : 'self-registered',
+      identifiedBy: documentOf(clientId) ?? 'self-registered',
       returnHost: [...new Set(redirectUris.map(returnHostOf))].join(','),
       approvedAt: createdAt.toISOString(),
       lastUsedAt: use?.lastUsedAt ?? null,
