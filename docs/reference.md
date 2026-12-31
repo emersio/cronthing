@@ -241,7 +241,7 @@ Runs of one job never overlap. A due time waits while the previous run is active
 
 Edit the file and add it again. A file with an `id` that exists replaces the whole job, so keep your job files.
 
-To pause a job, set `enabled: false` and add it. Its waiting runs are discarded and do not come back, an active run finishes, and `cronthing run` still works. Set it back to `true` to resume. There is no command that deletes a job, and cronthing never deletes history or logs.
+To pause a job, set `enabled: false` and add it. Its waiting runs are discarded and do not come back, an active run finishes, and `cronthing run` still works. Set it back to `true` to resume. There is no command that deletes a job, and cronthing never deletes history or logs. An agent's report for an `observe` job can replace an earlier report for the same time.
 
 ## The calendar
 
@@ -379,7 +379,7 @@ cronthing owner setup passkey
 
 Each prints a link that works once and for 10 minutes. With a public address you can open it on any device. A new login replaces the old one, whichever kind it was, and signs out every browser, so this is also the way back in when you have lost it.
 
-A browser stays signed in for 12 hours, counted from signing in. Change that with `cronthing serve --session-hours`, from 1 to 720. The change counts for browsers that sign in from then on. "Sign out" on the page ends it sooner. The hours also apply to approving agent apps, so choose fewer for a browser others can use. After five password sign-ins, right or wrong, the hub refuses more until 15 minutes have passed since the last one.
+A browser stays signed in for 12 hours, counted from signing in. Change that with `cronthing serve --session-hours`, from 1 to 720. The change counts for browsers that sign in from then on. "Sign out" on the page ends it sooner. The hours also apply to approving agent apps, so choose fewer for a browser others can use. After five password sign-ins from one address, right or wrong, the hub refuses more from that address until 15 minutes have passed since the last one.
 
 ## Agents and other apps
 
@@ -408,7 +408,7 @@ hermes mcp add cronthing --url http://localhost:4270/mcp --auth oauth
 
 For a hub on another machine, use its public address, such as `https://cron.example.com/mcp`.
 
-The app opens a page in your browser, and you approve it there. The page names the app and the address it returns to. When it says that the app gave its name itself, nobody has checked that name.
+The app opens a page in your browser, and you approve it there. The page names the app and the address it returns to. The name comes from the app itself or from a document at an https address the app names. Nobody has checked it in either case.
 
 An app registers with the hub before you see that page. The hub forgets an app you have not approved after 24 hours, or sooner once 100 newer ones have registered, so that strangers cannot pile up registrations. A revoked app is forgotten 24 hours after the revoke.
 
@@ -422,14 +422,16 @@ An app registers with the hub before you see that page. The hub forgets an app y
 
 `list_jobs` and `show_job` include imported jobs, with `addedBy: "platform"`. Agents cannot register a job with the id of an imported one, or an `observe` job with the same platform and name.
 
-| An agent can | An agent cannot |
+| An agent can | No tool lets an agent |
 | --- | --- |
-| List jobs, and see how runs ended | Read logs, or the prompt of a job you added |
+| List jobs, and see how runs ended | Read a log, or the prompt of a job you added |
 | Add read-only jobs for Claude Code and Codex | Add shell jobs, use secrets or get more access |
 | Change jobs that an agent added | Change a job you added |
 | Start any trigger job now, yours included | Start a job that another platform runs |
 
-Agents can read the schedule of every job, and how its runs ended, with the exit code and the agent's summary. No tool returns a log, the prompt or other settings of a job you added, or the output of a shell job.
+Agents can read the schedule of every job, and how its runs ended, with the exit code and the agent's summary. No tool returns a log, the prompt of a job you added, or the output of a shell job. Tools do return a job's adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.
+
+> An approved app can still make an agent read files. It can add a read-only job in any folder, start it, and read the agent's summary, up to 2,000 characters a run. With Codex that reaches any file you can read, `secrets.env` included. Approve only apps you would let read those files.
 
 To teach an agent when to use the tools, copy [SKILL.md](https://github.com/emersio/cronthing/blob/main/plugins/skill/SKILL.md) to `~/.claude/skills/cronthing/SKILL.md` for Claude Code, or to `~/.agents/skills/cronthing/SKILL.md` for Codex.
 
@@ -445,16 +447,16 @@ cronthing import add claude-desktop --from <the app's data folder>
 cronthing import list
 ```
 
-Nothing is read until you add an app. If that computer has a remote runner, add `--data-dir ~/.cronthing-runner` to each. The runner reads the apps when it starts and every 5 minutes after that. It sends job names, schedules and whether each job is on. For Hermes it also sends how each run ended, with Hermes' error message, for runs since you added the app and from the last 7 days. Prompts, folders and output stay on that computer.
+Nothing is read until you add an app. If that computer has a remote runner, add `--data-dir ~/.cronthing-runner` to each. The runner reads the apps when it starts and every 5 minutes after that. It sends job names, the app's ids for them, schedules, whether each job is on, and the computer's time zone. For Hermes it also sends how each run ended, with Hermes' error message, for runs since you added the app and from the last 7 days. When reading fails it sends the error text, which can contain file paths. Prompts, the folders jobs work in, and output stay on that computer.
 
 | App | Reads | Usual folder | Shows how runs ended |
 | --- | --- | --- | --- |
-| Hermes | `cron/jobs.json` and the `timezone` in `config.yaml` | `~/.hermes` | Yes, with its error message |
+| Hermes | `cron/jobs.json`, the `timezone` in `config.yaml`, and `cron/executions.db` for how runs ended, which it copies to the system's temporary folder to read | `~/.hermes` | Yes, with its error message |
 | Claude Code desktop | `claude-code-sessions/*/*/scheduled-tasks.json`, in the folder or one folder below it | None, use `--from` | Only when you ask a Claude session in that app, with cronthing's MCP server and skill, to report them |
 
 In WSL, an app installed on Windows keeps its data on the Windows side. Use `--from` with that folder as WSL sees it, below `/mnt`.
 
-A schedule that cronthing's cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.
+A schedule that cronthing's cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A Claude Code desktop task whose cron schedule cronthing cannot read is not shown; `cronthing import list` says why. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.
 
 An imported job is an `observe` job with its app as platform. Its id is the platform and a code made from the app's own id for it, so it stays when the job is renamed. It follows its original's name, schedule and on or off state. When the original is deleted, the job is marked as removed and keeps its history. When the app's files are missing or not in the expected format, the jobs stay as they were and `cronthing runners` and the page show the problem.
 
@@ -471,7 +473,7 @@ cronthing import edit claude-desktop-3f9a1c22 > weekly-notes.yaml
 cronthing add weekly-notes.yaml
 ```
 
-The job keeps its id and its history, and the app's later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has `labels: [local]`, so the job runs on the runner next to the app, and `read-only` access. When the original has no cron schedule, or comes from an app whose agent cronthing cannot run, `schedule` or `run.adapter` is empty, and `cronthing add` refuses the file until you fill it in.
+The job keeps its id and its history, and the app's later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has `labels: [local]`, the label of the hub's own runner, and `read-only` access. If the app sits beside a remote runner, change the label to one of that runner's, or the job runs on the hub's computer. When the original has no cron schedule, or comes from an app whose agent cronthing cannot run, `schedule` or `run.adapter` is empty, and `cronthing add` refuses the file until you fill it in.
 
 The job runs with the agent installed next to the runner: in WSL, that is the Claude Code or Codex installed in WSL, with its own sign-in and settings.
 
