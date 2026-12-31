@@ -227,7 +227,7 @@ test('a hub without a loopback or public address serves but offers no sign-in', 
   assert.equal(page.status, 403)
   assert.ok((await page.text()).includes('--public-url'))
   assert.equal((await fetch(`http://127.0.0.1:${port}/api/runners`)).status, 403)
-  assert.equal((await fetch(`http://127.0.0.1:${port}/api/colours`, { method: 'POST', body: '{}' })).status, 403)
+  assert.equal((await fetch(`http://127.0.0.1:${port}/api/colors`, { method: 'POST', body: '{}' })).status, 403)
   assert.deepEqual(await cli('owner', 'setup', 'password', '--data-dir', dataDir), {
     code: 1,
     stdout: '',

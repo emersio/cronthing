@@ -6,7 +6,7 @@ It is self-hosted: a hub decides when each job is due, and runners on your machi
 
 The hub keeps its database and logs on your machine, in `~/.cronthing`. cronthing sends nothing to a service of its own.
 
-![The calendar, with a week of planned and finished runs](site/images/calendar-grid.webp)
+![The calendar, with a week of planned and finished runs](website/images/calendar-grid.webp)
 
 ## Install
 
@@ -94,8 +94,20 @@ scripts/smoke.sh dist/cronthing
 
 The smoke script starts a hub and a remote runner in a temporary directory, takes jobs through them and cleans up after itself.
 
-`npm run build:guide` writes `site/guide.html` from `docs/reference.md` and `scripts/guide-template.html`. Change those two, never the page itself; the tests fail when the page is stale.
+`npm run build:guide` writes `website/guide.html` from `docs/reference.md` and `scripts/guide-template.html`. Change those two, never the page itself; the tests fail when the page is stale.
+
+## Layout
+
+| Folder | Contents |
+| --- | --- |
+| `src/` | The hub, the runner, the command line and the calendar page, in TypeScript |
+| `docs/` | The guide's text |
+| `website/` | The site at [cronthing.com](https://cronthing.com/) |
+| `scripts/` | The guide builder, the installer and the smoke test |
+| `plugins/skill/` | The skill that teaches agents to use cronthing |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) maps every module, follows a run through the code, and names the rules the code keeps.
 
 ## License
 
-cronthing is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).
+Copyright (C) 2026 terminalis. cronthing is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).

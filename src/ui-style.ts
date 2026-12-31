@@ -11,7 +11,7 @@ export const base = `
   font-display: block;
 }
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --page: ${paper.light};
   --raised: #fff;
   --text: #101b48;
@@ -22,8 +22,9 @@ export const base = `
   --hand: #b85c00;
   --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+@media screen {
+  :root[data-theme=dark] {
+    color-scheme: dark;
     --page: ${paper.dark};
     --raised: #121d46;
     --text: #eef3ff;
@@ -75,8 +76,8 @@ export const style = `${base}
   --on-due: #101b48;
   --due-edge: #101b4852;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+@media screen {
+  :root[data-theme=dark] {
     --accent: #ffc46b;
     --failed: #ff9d8f;
     --veil: #050a1fa6;
@@ -120,7 +121,6 @@ main:focus { outline: none; }
 .bar a, #sign-out { display: block; padding: 6px 10px; border: 0; border-radius: 8px; color: var(--text); text-decoration: none; }
 .bar a:hover { background: var(--hover); }
 .bar .mark { display: block; width: 18px; height: 18px; stroke-width: 1.4; }
-#sign-out { margin-left: auto; }
 .days { display: flex; gap: 2px; padding: 0 16px 10px; }
 .days button { flex: 1; padding: 6px 0; border: 0; border-radius: 8px; }
 .days b { display: block; }
@@ -262,10 +262,15 @@ main { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .times { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-left: -5px; }
 .times .event { display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border-radius: 4px; }
 .times .event::before { display: none; }
-@media (prefers-color-scheme: dark) {
-  .swatch { background: var(--on-dark); }
-  .event, .folded, .sample { --stripe: var(--on-dark); }
-  .grid .event.due, .sample.due { --stripe: var(--on-light); }
+@media screen {
+  :root[data-theme=dark] {
+    .swatch { background: var(--on-dark); }
+    .event, .folded, .sample { --stripe: var(--on-dark); }
+    .grid .event.due, .sample.due { --stripe: var(--on-light); }
+  }
+}
+@media print {
+  .top nav, .top .switch, #sign-out, .bar a, #layout, .key { display: none; }
 }
 
 .list { padding: 8px 24px 32px; }
@@ -362,14 +367,18 @@ button:hover { background: var(--hover); }
   .ledger section + section { border-top: 1px solid var(--due-edge); border-left: 0; }
 }
 @media (max-width: 760px) {
-  .top { padding: 10px 16px 4px; }
+  .top { gap: 6px 8px; padding: 10px 16px 4px; }
+  .top h1 { flex: 1; }
   .top .thing { width: 28px; height: 30px; }
-  .top nav { flex: 1 0 100%; order: 1; }
+  .top nav { gap: 14px; order: 1; }
+  #sign-out { margin-left: auto; }
   .week { padding: 0 16px 6px 6px; }
   .bar h2 { font-size: 17px; }
   .failures { margin-left: auto; }
   .switch { flex: 0 0 calc(100% - 10px); margin-left: 10px; }
   .switch label { flex: 1; }
+  .top .switch { flex: none; order: 1; margin-left: auto; }
+  .top .switch span { padding: 7px 6px; font-size: 14px; }
   .bar a { padding: 9px 10px; }
   .overview { padding: 0 16px 8px; }
   .notice:not(:empty) { padding-inline: 16px; }

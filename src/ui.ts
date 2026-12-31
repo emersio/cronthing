@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto'
-import { READY, shadesOf } from './colours.ts'
+import { READY, shadesOf } from './colors.ts'
 import { icons, mark } from './ui-icons.ts'
 import { layouts } from './ui-layouts.ts'
 import { panel } from './ui-panel.ts'
 import { app, calendar } from './ui-script.ts'
 import { SKY } from './ui-sky.ts'
 import { paper, style } from './ui-style.ts'
+import { theme, themeHead } from './ui-theme.ts'
 
 const ready = Object.fromEntries(Object.entries(READY).map(([name, hex]) => [name, shadesOf(hex)]))
 const values = `const SKY = ${JSON.stringify(SKY)}\nconst READY = ${JSON.stringify(ready)}`
@@ -17,7 +18,7 @@ export const htmlHeaders = (scripts: string[], style: string) => ({
   'cache-control': 'no-store',
   'content-security-policy': [
     "default-src 'none'",
-    `script-src ${scripts.map(source).join(' ')}`,
+    `script-src ${[theme, ...scripts].map(source).join(' ')}`,
     `style-src ${source(style)}`,
     "connect-src 'self'",
     "img-src 'self'",
@@ -62,8 +63,7 @@ export const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cronthing</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="${paper.light}">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="${paper.dark}">
+${themeHead}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <style>${style}</style>
@@ -72,6 +72,7 @@ export const page = `<!doctype html>
 <header class="top">
   <h1>${mark}cronthing</h1>
   <nav id="views" aria-label="Views"></nav>
+  <fieldset id="theme" class="switch"><legend>Appearance</legend></fieldset>
   <button id="sign-out" type="button">Sign out</button>
 </header>
 <div class="stage">
@@ -139,11 +140,11 @@ export const page = `<!doctype html>
     <legend id="palette-title"></legend>
     <div id="ready" class="ready"></div>
   </fieldset>
-  <label class="any"><input id="any-colour" type="color"> Any other colour</label>
+  <label class="any"><input id="any-color" type="color"> Any other color</label>
   <div id="samples" class="samples"><span class="sample">Finished</span><span class="sample due">Upcoming</span></div>
   <p class="muted">Its lightness is adjusted so it stays visible.</p>
   <p id="palette-notice" class="refused" role="alert"></p>
-  <button id="original" type="button">Use its original colour</button>
+  <button id="original" type="button">Use its original color</button>
 </div>
 <script>${script}</script>
 </body>

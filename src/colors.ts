@@ -1,6 +1,6 @@
 type Triple = [number, number, number]
 
-export interface Colours {
+export interface Colors {
   picked: Record<string, string>
   given: Record<string, string>
 }
@@ -11,7 +11,7 @@ export interface Shades {
   light: string
 }
 
-export interface AppColour extends Shades {
+export interface AppColor extends Shades {
   picked: boolean
 }
 
@@ -25,7 +25,7 @@ export const READY = {
   Indigo: '#6b74dc',
   Purple: '#9a62cf',
   Pink: '#cc5a9a',
-  Grey: '#7d8494',
+  Gray: '#7d8494',
 }
 
 export const USUAL: Record<string, string> = {
@@ -40,7 +40,7 @@ const ON_DARK = 0.72
 const ON_LIGHT = 0.49
 const MOST_CHROMA = 0.2
 const CHROMA_STEP = 0.004
-const GREY_CHROMA = 0.03
+const GRAY_CHROMA = 0.03
 const FREE_HUES = Array.from({ length: 48 }, (_, index) => 110 + index * 5)
 const RADIANS = Math.PI / 180
 
@@ -88,8 +88,8 @@ function apart(one: number, other: number): number {
   return Math.min(distance, 360 - distance)
 }
 
-export function freeColour(taken: string[]): string {
-  const hues = taken.map(hueChroma).filter(([, chroma]) => chroma > GREY_CHROMA).map(([hue]) => hue)
+export function freeColor(taken: string[]): string {
+  const hues = taken.map(hueChroma).filter(([, chroma]) => chroma > GRAY_CHROMA).map(([hue]) => hue)
   const room = (hue: number) => Math.min(...hues.map((other) => apart(hue, other)))
   const hue = FREE_HUES.reduce((best, next) => (room(next) > room(best) ? next : best))
   const parts = toLinear(0.62, shownChroma(0.62, 0.15, hue), hue).map((part) => {
@@ -99,27 +99,27 @@ export function freeColour(taken: string[]): string {
   return `#${parts.join('')}`
 }
 
-const own = (colours: Record<string, string>, app: string) => (Object.hasOwn(colours, app) ? colours[app] : undefined)
+const own = (colors: Record<string, string>, app: string) => (Object.hasOwn(colors, app) ? colors[app] : undefined)
 
 const originalOf = (given: Record<string, string>, app: string) => own(USUAL, app) ?? own(given, app)
 
-export function pickColour({ picked, given }: Colours, app: string, colour: string | null): Colours {
+export function pickColor({ picked, given }: Colors, app: string, color: string | null): Colors {
   const kept = new Map(Object.entries(picked))
-  if (colour && colour !== originalOf(given, app)) kept.set(app, colour)
+  if (color && color !== originalOf(given, app)) kept.set(app, color)
   else kept.delete(app)
   return { picked: Object.fromEntries(kept), given }
 }
 
-export function meetApps({ picked, given }: Colours, apps: string[]): Colours | undefined {
+export function meetApps({ picked, given }: Colors, apps: string[]): Colors | undefined {
   const unknown = [...new Set(apps)].filter((app) => !originalOf(given, app)).sort()
   if (unknown.length === 0) return
   const known = new Map(Object.entries(given))
   const others = [...Object.values(USUAL), ...Object.values(picked)]
-  for (const app of unknown) known.set(app, freeColour([...others, ...known.values()]))
+  for (const app of unknown) known.set(app, freeColor([...others, ...known.values()]))
   return { picked, given: Object.fromEntries(known) }
 }
 
-export function coloursOf({ picked, given }: Colours, apps: string[]): Record<string, AppColour> {
+export function colorsOf({ picked, given }: Colors, apps: string[]): Record<string, AppColor> {
   return Object.fromEntries(
     apps.map((app) => {
       const pick = own(picked, app)

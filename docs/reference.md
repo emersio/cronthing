@@ -122,7 +122,7 @@ timezone: Europe/Berlin
 mode: trigger
 run:
   adapter: claude-code
-  prompt: Summarise the open questions in inbox.md
+  prompt: Summarize the open questions in inbox.md
   cwd: ~/notes
   timeout: 10m
 ```
@@ -249,21 +249,21 @@ To pause a job, set `enabled: false` and add it. Its waiting runs are discarded 
 
 The calendar has three layouts, and the browser remembers the one you pick. The screenshots show example jobs.
 
-![The calendar in the grid layout](../site/images/calendar-grid.webp)
+![The calendar in the grid layout](../website/images/calendar-grid.webp)
 *Grid: the week by the hour. The dark line is now.*
 
-![The calendar in the timetable layout](../site/images/calendar-timetable.webp)
+![The calendar in the timetable layout](../website/images/calendar-timetable.webp)
 *Timetable: one row for each hour in which something runs.*
 
-![The calendar in the ledger layout](../site/images/calendar-ledger.webp)
+![The calendar in the ledger layout](../website/images/calendar-ledger.webp)
 *Ledger: what ran on the left, what is still to come on the right.*
 
-Above the calendar, click an app's name to highlight its jobs, or its colour to change it on all your devices. A count of failures in the week shown appears beside the date. Your browser can install the page as an app, which works while the hub is up.
+Above the calendar, click an app's name to highlight its jobs, or its color to change it on all your devices. A count of failures in the week shown appears beside the date. Your browser can install the page as an app, which works while the hub is up.
 
-The page follows your light or dark setting, and shows one day at a time on a phone.
+The page follows your system's light or dark setting until you pick Light or Dark at the top, which this browser then remembers. It shows one day at a time on a phone.
 
-![The calendar in dark mode](../site/images/calendar-dark.webp)
-![The calendar on a phone, showing one day](../site/images/calendar-phone.webp)
+![The calendar in dark mode](../website/images/calendar-dark.webp)
+![The calendar on a phone, showing one day](../website/images/calendar-phone.webp)
 
 #### What the marks mean
 
@@ -281,7 +281,7 @@ The page follows your light or dark setting, and shows one day at a time on a ph
 
 Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job's recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code. For a run that cronthing did not make, Origin names the agent app that reported it, or says that cronthing read it from the app that ran it.
 
-![A failed run opened from the calendar, with its reason and its log](../site/images/run-failed.webp)
+![A failed run opened from the calendar, with its reason and its log](../website/images/run-failed.webp)
 *A failed run. The log says what to do: sign Codex in on that machine.*
 
 In the terminal, `cronthing logs <job-id>` prints the log of the latest run. Add `--occurrence <time>` for an earlier one. For a run that waits, it says why.

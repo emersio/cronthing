@@ -134,7 +134,7 @@ async function openLogin(visit: Visit, address: string) {
   const fetchPage = async (path: string) => visit(path)
   const location = { search, hash, replace: go, assign: go }
   const settle = () => new Promise((done) => setTimeout(done, 300))
-  new Script(/<script>([^]*?)<\/script>/.exec(html)![1]!).runInContext(createContext({ document, addEventListener, location, fetch: fetchPage, URLSearchParams }))
+  new Script([...html.matchAll(/<script>([^]*?)<\/script>/g)].at(-1)![1]!).runInContext(createContext({ document, addEventListener, location, fetch: fetchPage, URLSearchParams }))
   await settle()
   const comeBack = async () => {
     listeners.focus!()

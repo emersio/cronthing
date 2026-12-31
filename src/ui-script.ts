@@ -64,8 +64,8 @@ function skyAt(stops, minute) {
   return [1, 2, 3].map((part) => Math.round(from[part] + (to[part] - from[part]) * share))
 }
 
-function inkOn(colour) {
-  const [red, green, blue] = colour.map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4))
+function inkOn(color) {
+  const [red, green, blue] = color.map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4))
   const light = 0.2126 * red + 0.7152 * green + 0.0722 * blue
   return 1.05 / (light + 0.05) > (light + 0.05) / 0.05 ? '#fff' : '#000'
 }
@@ -192,7 +192,7 @@ const MARKS = {
 const CHEVRONS = { back: [['M7.75 2l-4 4l4 4']], on: [['M4.25 2l4 4l-4 4']] }
 
 const phone = matchMedia('(max-width: 760px)')
-const dark = matchMedia('(prefers-color-scheme: dark)')
+const isDark = () => document.documentElement.dataset.theme === 'dark'
 const wide = matchMedia('(min-width: 1600px)')
 const $ = (id) => document.getElementById(id)
 const drawer = $('drawer')
@@ -262,14 +262,14 @@ const mark = (state) => icon(MARKS[state])
 
 const stateLabel = (state) => el('span', { class: 'state' }, mark(state), state)
 
-function coloured(node, platform) {
-  const colour = known.plan.colours[platform]
-  node.style.setProperty('--on-dark', colour?.dark)
-  node.style.setProperty('--on-light', colour?.light)
+function colored(node, platform) {
+  const color = known.plan.colors[platform]
+  node.style.setProperty('--on-dark', color?.dark)
+  node.style.setProperty('--on-light', color?.light)
   return node
 }
 
-const platformLabel = (platform) => el('span', { class: 'platform' }, coloured(el('i', { class: 'swatch' }), platform), platform)
+const platformLabel = (platform) => el('span', { class: 'platform' }, colored(el('i', { class: 'swatch' }), platform), platform)
 
 const facts = (rows) =>
   el('dl', { class: 'facts' }, rows.filter(([, value]) => value !== null && value !== undefined).flatMap(([name, value]) => [el('dt', null, name), el('dd', null, value)]))
@@ -316,7 +316,7 @@ async function load() {
   try {
     const answer = await ask(route, shownWeek())
     if (mine !== turn) return
-    if (before !== picks) answer.plan.colours = known.plan.colours
+    if (before !== picks) answer.plan.colors = known.plan.colors
     Object.assign(known, answer, { answeredAt: Date.now() })
   } catch (error) {
     if (mine !== turn) return
@@ -459,11 +459,11 @@ function renderDays(days, today, shownDay) {
 function renderKey(events, every) {
   const { shown, more } = keyApps(events, every ? null : lit, every || allApps)
   const foldable = !every && allApps && shown.length > KEY_APPS
-  show($('key'), { shown, more, foldable, every, lit, colours: known.plan.colours }, () => [
+  show($('key'), { shown, more, foldable, every, lit, colors: known.plan.colors }, () => [
     ...shown.map((app) =>
       el('span', { class: 'app' },
-        el('button', { type: 'button', class: 'square', 'data-colour': app, 'data-key': 'colour|' + app, 'aria-haspopup': 'dialog', 'aria-label': 'Change the colour of ' + app, title: 'Change colour' },
-          coloured(el('i', { class: 'swatch' }), app)),
+        el('button', { type: 'button', class: 'square', 'data-color': app, 'data-key': 'color|' + app, 'aria-haspopup': 'dialog', 'aria-label': 'Change the color of ' + app, title: 'Change color' },
+          colored(el('i', { class: 'swatch' }), app)),
         every ? el('span', null, app) : el('button', { type: 'button', 'data-lit': app, 'data-key': 'lit|' + app, 'aria-pressed': String(app === lit), title: 'Highlight ' + app }, app),
       ),
     ),
@@ -505,7 +505,7 @@ function renderCalendar() {
 function renderJobs() {
   const { jobs } = known.plan
   renderKey(jobs, true)
-  show($('jobs'), { jobs, route, colours: known.plan.colours }, () =>
+  show($('jobs'), { jobs, route, colors: known.plan.colors }, () =>
     el('table', null,
       el('thead', null, el('tr', null, ['Job', 'Id', 'Platform', 'Mode', 'State'].map((name, index) =>
         el('th', { scope: 'col', class: index % 2 === 1 && 'optional' }, name)))),
@@ -564,40 +564,40 @@ function runnerCard(runner, names) {
   )
 }
 
-function showColour() {
-  const { hex, picked } = known.plan.colours[picking]
+function showColor() {
+  const { hex, picked } = known.plan.colors[picking]
   for (const choice of $('ready').querySelectorAll('input')) choice.checked = choice.value === hex
-  $('any-colour').value = hex
+  $('any-color').value = hex
   $('original').hidden = !picked
-  coloured($('samples'), picking)
+  colored($('samples'), picking)
 }
 
 function openPalette(square) {
-  picking = square.dataset.colour
-  $('palette-title').textContent = 'Colour for ' + picking
+  picking = square.dataset.color
+  $('palette-title').textContent = 'Color for ' + picking
   $('palette-notice').textContent = ''
-  showColour()
+  showColor()
   palette.showPopover()
   const place = square.getBoundingClientRect()
   palette.style.left = Math.max(12, Math.min(place.left, document.documentElement.clientWidth - palette.offsetWidth - 12)) + 'px'
   palette.style.top = Math.max(12, Math.min(place.bottom + 8, innerHeight - palette.offsetHeight - 12)) + 'px'
-  ;($('ready').querySelector(':checked') ?? $('any-colour')).focus()
+  ;($('ready').querySelector(':checked') ?? $('any-color')).focus()
 }
 
-async function pickColour(colour) {
+async function pickColor(color) {
   const mine = ++picks
   let problem = ''
   try {
-    const { colours } = await (await request('/api/colours', null, { app: picking, colour })).json()
+    const { colors } = await (await request('/api/colors', null, { app: picking, color })).json()
     if (mine !== picks) return
-    known.plan.colours = colours
+    known.plan.colors = colors
   } catch (error) {
     if (mine !== picks) return
-    problem = 'The colour was not saved: ' + (error.status ? error.message : 'the hub is not answering') + '.'
+    problem = 'The color was not saved: ' + (error.status ? error.message : 'the hub is not answering') + '.'
   }
   picks++
   $('palette-notice').textContent = problem
-  showColour()
+  showColor()
   render()
 }
 
@@ -622,16 +622,23 @@ $('layout').addEventListener('change', ({ target }) => {
   localStorage.setItem('cronthing-layout', layout)
   render()
 })
+$('theme').append(...['light', 'dark', 'system'].map((key) =>
+  el('label', null, el('input', { type: 'radio', name: 'theme', value: key, checked: key === pickedTheme() && '' }), el('span', null, key[0].toUpperCase() + key.slice(1)))))
+$('theme').addEventListener('change', ({ target }) => {
+  localStorage.setItem('cronthing-theme', target.value)
+  applyTheme()
+  render()
+})
 $('ready').append(...Object.entries(READY).map(([name, { hex, dark, light }]) => {
   const swatch = el('i', { class: 'swatch' })
   swatch.style.setProperty('--on-dark', dark)
   swatch.style.setProperty('--on-light', light)
-  return el('label', { title: name }, el('input', { type: 'radio', name: 'colour', value: hex, 'aria-label': name }), swatch)
+  return el('label', { title: name }, el('input', { type: 'radio', name: 'color', value: hex, 'aria-label': name }), swatch)
 }))
 $('key').addEventListener('click', ({ target }) => {
   const button = target.closest('button')
   if (!button) return
-  if (button.dataset.colour) return openPalette(button)
+  if (button.dataset.color) return openPalette(button)
   if (button.dataset.lit) lit = lit === button.dataset.lit ? null : button.dataset.lit
   else allApps = !allApps
   render()
@@ -645,17 +652,17 @@ $('key').addEventListener('pointerleave', () => {
   pointed = null
   dimOthers(lit)
 })
-palette.addEventListener('change', ({ target }) => pickColour(target.value))
+palette.addEventListener('change', ({ target }) => pickColor(target.value))
 palette.addEventListener('keydown', ({ key, target }) => {
-  if (key === 'Enter' && target.name === 'colour') palette.hidePopover()
+  if (key === 'Enter' && target.name === 'color') palette.hidePopover()
 })
 palette.addEventListener('toggle', ({ newState }) => {
   if (newState !== 'closed' || !(document.activeElement === document.body || palette.contains(document.activeElement))) return
-  keyed($('key'), 'colour|' + picking)?.focus()
+  keyed($('key'), 'color|' + picking)?.focus()
 })
 $('original').addEventListener('click', async () => {
-  await pickColour(null)
-  ;($('ready').querySelector(':checked') ?? $('any-colour')).focus()
+  await pickColor(null)
+  ;($('ready').querySelector(':checked') ?? $('any-color')).focus()
 })
 $('main').addEventListener('click', ({ target }) => {
   const button = target.closest('[data-copy]')
@@ -693,7 +700,11 @@ addEventListener('keydown', (event) => {
   }
 })
 phone.addEventListener('change', render)
-dark.addEventListener('change', render)
+systemDark.addEventListener('change', render)
+addEventListener('storage', () => {
+  $('theme').querySelector('[value=' + pickedTheme() + ']').checked = true
+  render()
+})
 addEventListener('resize', render)
 wide.addEventListener('change', () => {
   if (!drawer.open) return

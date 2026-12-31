@@ -9,7 +9,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node'
 import { z } from 'zod'
 import { LINK_SPENT } from './auth.ts'
 import type { HubAuth } from './auth.ts'
-import { coloursOf, meetApps, pickColour } from './colours.ts'
+import { colorsOf, meetApps, pickColor } from './colors.ts'
 import { appName, documentOf, dropUnapprovedApps, plainName, returnPlace } from './grants.ts'
 import { isConnected, originalWarning, runnerApi, unclaimedReason } from './hub.ts'
 import type { HubOptions } from './hub.ts'
@@ -63,7 +63,7 @@ const completeBody = z.object({
 
 const ownerSetupBody = z.object({ token: z.string(), username: z.string(), password: z.string() })
 
-const colourBody = z.object({ app: z.string(), colour: z.string().regex(/^#[0-9a-f]{6}$/).nullable() })
+const colorBody = z.object({ app: z.string(), color: z.string().regex(/^#[0-9a-f]{6}$/).nullable() })
 
 const instant = z.iso.datetime({ offset: true, abort: true }).transform((text) => new Date(text))
 const planQuery = z
@@ -312,11 +312,11 @@ export function hubListener(store: Store, options: HubOptions & { auth?: HubAuth
 
   const appsOf = (jobs: Job[]) => [...new Set(jobs.map(({ spec }) => spec.platform))]
 
-  function appColours(jobs: Job[]) {
+  function appColors(jobs: Job[]) {
     const apps = appsOf(jobs)
-    const met = meetApps(store.getColours(), apps)
-    if (met) store.setColours(met)
-    return coloursOf(met ?? store.getColours(), apps)
+    const met = meetApps(store.getColors(), apps)
+    if (met) store.setColors(met)
+    return colorsOf(met ?? store.getColors(), apps)
   }
 
   function runnerList() {
@@ -373,7 +373,7 @@ export function hubListener(store: Store, options: HubOptions & { auth?: HubAuth
           removed: source === 'import' && mirror?.state === 'removed',
         })),
         events: planEvents({ jobs, leases, runs, from, to, timezone: tz, now: options.clock() }),
-        colours: appColours(jobs),
+        colors: appColors(jobs),
       })
     }
     if (path === '/api/runners') return sendJson(response, 200, runnerList())
@@ -417,9 +417,9 @@ export function hubListener(store: Store, options: HubOptions & { auth?: HubAuth
     }
   }
 
-  async function answerColour(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  async function answerColor(request: IncomingMessage, response: ServerResponse): Promise<void> {
     if (!auth) return sendJson(response, 403, { error: 'this hub offers no sign-in' })
-    if (!isSameOrigin(request)) return sendJson(response, 403, { error: "only the hub's own page may change colours" })
+    if (!isSameOrigin(request)) return sendJson(response, 403, { error: "only the hub's own page may change colors" })
     response.setHeader('cache-control', 'no-store')
     try {
       if (!(await auth.api.getSession({ headers: fromNodeHeaders(request.headers) }))) {
@@ -427,16 +427,16 @@ export function hubListener(store: Store, options: HubOptions & { auth?: HubAuth
       }
       const body = await readBody(request, SIGN_IN_BODY_LIMIT_BYTES)
       if (!body) return sendJson(response, 413, { error: 'body over 16 KB' })
-      const { app, colour } = colourBody.parse(parseJson(body))
+      const { app, color } = colorBody.parse(parseJson(body))
       const jobs = store.listJobs()
       if (!appsOf(jobs).includes(app)) return sendJson(response, 400, { error: 'no job belongs to this app' })
-      appColours(jobs)
-      store.setColours(pickColour(store.getColours(), app, colour))
-      sendJson(response, 200, { colours: appColours(jobs) })
+      appColors(jobs)
+      store.setColors(pickColor(store.getColors(), app, color))
+      sendJson(response, 200, { colors: appColors(jobs) })
     } catch (error) {
       if (request.errored) return
       if (error instanceof z.ZodError) return sendJson(response, 400, { error: 'invalid body' })
-      console.error('saving a colour failed:', error)
+      console.error('saving a color failed:', error)
       sendJson(response, 500, { error: 'internal error' })
     }
   }
@@ -453,7 +453,7 @@ export function hubListener(store: Store, options: HubOptions & { auth?: HubAuth
     }
     const endpoint = endpoints.get(path)
     if (request.method === 'POST' && endpoint) return void answerRunner(endpoint, request, response)
-    if (request.method === 'POST' && path === '/api/colours') return void answerColour(request, response)
+    if (request.method === 'POST' && path === '/api/colors') return void answerColor(request, response)
     if (request.method !== 'GET') return sendJson(response, 404, { error: 'not found' })
     if (OWNER_PATH.test(path)) return void answerOwner(path, query, request, response)
     answerGet(feed ? answerFeed : answerRead, path, query, response)

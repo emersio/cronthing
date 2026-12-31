@@ -37,7 +37,7 @@ function entryLink(event, now, ...content) {
     'aria-current': event.jobId === route.job && (busy ? event.date === route.day : at === route.at) && 'true',
     title: label,
   }, ...content)
-  return coloured(node, event.platform)
+  return colored(node, event.platform)
 }
 
 const markOf = (event, now) => {
@@ -58,7 +58,7 @@ const drawnFrom = (week) => ({
   phases: week.events.map((event) => (event.date ? null : phaseOf(event, week.now))),
   phone: phone.matches,
   route,
-  colours: known.plan.colours,
+  colors: known.plan.colors,
 })
 
 const dayGroup = (name, date, ...content) =>
@@ -133,8 +133,8 @@ function renderTimetable(node, week) {
   const { days, events, now, today } = week
   const shown = shownDays(week)
   const hasToday = shown.includes(days[today])
-  const stops = dark.matches ? SKY.dark : SKY.light
-  show(node, { layout, dark: dark.matches, ...drawnFrom(week) }, () => {
+  const stops = isDark() ? SKY.dark : SKY.light
+  show(node, { layout, dark: isDark(), ...drawnFrom(week) }, () => {
     const seen = events.filter((event) => shown.some((date) => sameDay(event, date)))
     const cell = (date, entries) => dayGroup('cell' + (date === days[today] ? ' today' : ''), date, ...entries)
     const line = (event) => entryLink(event, now, el('time', null, pad(new Date(event.occurrence).getMinutes())), nameOf(event), markOf(event, now))
@@ -149,9 +149,9 @@ function renderTimetable(node, week) {
         hourRows(seen, hasToday ? now : null).flatMap((hour) => {
           const label = el('div', { class: 'hour' + (hour === current ? ' current' : '') }, pad(hour))
           if (hour !== current) {
-            const colour = skyAt(stops, hour * 60)
-            label.style.background = 'rgb(' + colour.join(' ') + ')'
-            label.style.color = inkOn(colour)
+            const color = skyAt(stops, hour * 60)
+            label.style.background = 'rgb(' + color.join(' ') + ')'
+            label.style.color = inkOn(color)
           }
           return [
             label,
@@ -184,7 +184,7 @@ function renderLedger(node, week) {
       const [first] = times
       const link = (event) => entryLink(event, now, clockTime(event.occurrence), markOf(event, now))
       const row = el('div', { class: 'folded', 'data-app': first.platform }, el('span', null, times.length + ' times'), nameOf(first), el('span', { class: 'times' }, times.map(link)))
-      return coloured(row, first.platform)
+      return colored(row, first.platform)
     }
     const daily = (event, counts) =>
       entryLink(event, now,

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import type { Colours } from './colours.ts'
+import type { Colors } from './colors.ts'
 import { occurrenceName } from './runner-api.ts'
 import { sha256, specHash } from './spec.ts'
 import type { JobSpec } from './spec.ts'
@@ -231,8 +231,8 @@ export interface Store {
   revokeFeedToken(): boolean
   authSecret(): string
   setHubUrl(url: string): void
-  getColours(): Colours
-  setColours(colours: Colours): void
+  getColors(): Colors
+  setColors(colors: Colors): void
   getHubUrl(): string | undefined
   createOwnerSetup(kind: LinkKind, now: Date): string
   ownerSetup(token: string, now: Date): LinkKind | undefined
@@ -255,7 +255,7 @@ const FEED_TOKEN_HASH = 'feed_token_hash'
 const AUTH_SECRET = 'auth_secret'
 const HUB_URL = 'hub_url'
 const OWNER_SETUP = 'owner_setup'
-const APP_COLOURS = 'app_colours'
+const APP_COLORS = 'app_colors'
 const OWNER_SETUP_MS = 10 * 60_000
 
 const randomToken = () => randomBytes(32).toString('base64url')
@@ -354,6 +354,7 @@ export function openStore(path: string): Store {
   for (const column of ADDED_RUN_COLUMNS) {
     if (!columns.includes(column.split(' ')[0]!)) db.exec(`ALTER TABLE runs ADD COLUMN ${column}`)
   }
+  db.exec("UPDATE OR REPLACE meta SET key = 'app_colors' WHERE key = 'app_colours'")
   db.exec('COMMIT')
 
   const timing = (table: 'jobs' | 'excluded') =>
@@ -651,12 +652,12 @@ export function openStore(path: string): Store {
       upsertMeta.run(HUB_URL, url)
     },
     getHubUrl: () => selectMeta.get(HUB_URL)?.value as string | undefined,
-    getColours() {
-      const row = selectMeta.get(APP_COLOURS)
-      return row ? (JSON.parse(row.value as string) as Colours) : { picked: {}, given: {} }
+    getColors() {
+      const row = selectMeta.get(APP_COLORS)
+      return row ? (JSON.parse(row.value as string) as Colors) : { picked: {}, given: {} }
     },
-    setColours(colours) {
-      upsertMeta.run(APP_COLOURS, JSON.stringify(colours))
+    setColors(colors) {
+      upsertMeta.run(APP_COLORS, JSON.stringify(colors))
     },
     createOwnerSetup(kind, now) {
       const token = randomToken()

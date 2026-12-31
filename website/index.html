@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cronthing: put your agents on a clock</title>
 <meta name="description" content="cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.">
+<meta name="theme-color" content="#0a1330">
 <link rel="icon" type="image/png" href="images/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face { font-family: Hanken; src: url(fonts/HankenGrotesk.woff2) format("woff2"); font-weight: 100 900; }
 :root {
@@ -216,7 +218,7 @@ footer span { margin-right: auto; }
   </div>
   <div class="file get"><pre id="command" tabindex="0" aria-label="Install command">curl -fsSL https://github.com/<wbr>emersio/<wbr>cronthing/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh | sh</pre><button class="go" id="copy" type="button">Copy the command</button></div>
 </div></section>
-<footer><span>cronthing is free software under the AGPL-3.0.</span><a href="guide.html">Guide</a><a href="guide.html#commands">Commands</a></footer>
+<footer><span>cronthing is free software under the AGPL-3.0.</span><a href="guide.html">Guide</a><a href="guide.html#commands">Commands</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></footer>
 
 <script>
 const $ = (id) => document.getElementById(id)
@@ -287,7 +289,7 @@ if (moving) {
 paint(+time.value)
 
 const FILES = {
-  'claude-code': ['inbox-summary', 'Inbox summary', '0 7 * * 1-5', 'Summarise the open questions in inbox.md\n  cwd: ~/notes\n  timeout: 10m'],
+  'claude-code': ['inbox-summary', 'Inbox summary', '0 7 * * 1-5', 'Summarize the open questions in inbox.md\n  cwd: ~/notes\n  timeout: 10m'],
   codex: ['dependency-check', 'Dependency check', '0 10 * * 1,3,5', 'List outdated dependencies and what changed\n  cwd: ~/code/garden'],
   shell: ['photo-backup', 'Photo backup', '30 2 * * *', 'rsync -a ~/Pictures/ /mnt/backup/pictures/\n  maxAttempts: 3\n  timeout: 1h'],
 }

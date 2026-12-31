@@ -3,7 +3,7 @@ import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { test } from 'node:test'
-import { coloursOf } from '../src/colours.ts'
+import { colorsOf } from '../src/colors.ts'
 import { linkFeed, pairRunner, runNow, runnerApi } from '../src/hub.ts'
 import type { RunnerApi } from '../src/runner-api.ts'
 import { sha256, specHash } from '../src/spec.ts'
@@ -77,67 +77,67 @@ test('the plan endpoint returns every job and the events with their state', asyn
       event('2026-01-06T03:00:00.000Z', null),
       event('2026-01-06T03:30:00.000Z', 'pending'),
     ],
-    colours: coloursOf({ picked: {}, given: {} }, ['shell']),
+    colors: colorsOf({ picked: {}, given: {} }, ['shell']),
   })
 })
 
-test('a picked colour is saved for every browser until the owner goes back to the original', async () => {
+test('a picked color is saved for every browser until the owner goes back to the original', async () => {
   const hub = await api()
   hub.add()
   const [one, other] = [await signedIn(hub), await signedIn(hub)]
-  const pick = async (colour: string | null) => (await (await one('/api/colours', { app: 'shell', colour })).json()).colours
-  const seen = async () => (await (await other('/api/plan?from=2026-01-05T00:00:00Z&to=2026-01-06T00:00:00Z&tz=UTC')).json()).colours
+  const pick = async (color: string | null) => (await (await one('/api/colors', { app: 'shell', color })).json()).colors
+  const seen = async () => (await (await other('/api/plan?from=2026-01-05T00:00:00Z&to=2026-01-06T00:00:00Z&tz=UTC')).json()).colors
   const { shell: original } = await seen()
   const picked = await pick('#00ff00')
   assert.deepEqual([picked.shell.hex, picked.shell.picked], ['#00ff00', true])
   assert.deepEqual(await seen(), picked)
   await setPassword(hub.auth, 'admin', 'correct horse 1')
-  assert.equal(hub.store.getColours().picked.shell, '#00ff00')
+  assert.equal(hub.store.getColors().picked.shell, '#00ff00')
   const again = await signedIn(hub)
-  assert.deepEqual(await (await again('/api/colours', { app: 'shell', colour: null })).json(), { colours: { shell: original } })
-  await again('/api/colours', { app: 'shell', colour: original.hex })
-  assert.deepEqual(hub.store.getColours().picked, {})
+  assert.deepEqual(await (await again('/api/colors', { app: 'shell', color: null })).json(), { colors: { shell: original } })
+  await again('/api/colors', { app: 'shell', color: original.hex })
+  assert.deepEqual(hub.store.getColors().picked, {})
 })
 
-test('a colour is refused from strangers, other pages and in any other form', async () => {
+test('a color is refused from strangers, other pages and in any other form', async () => {
   const hub = await api()
   hub.add()
   const visit = await signedIn(hub)
-  const good = { app: 'shell', colour: '#00ff00' }
-  assert.deepEqual(await (await browser(hub.url)('/api/colours', good)).json(), { error: 'sign in first' })
-  assert.equal((await browser(hub.url)('/api/colours', good)).status, 401)
-  const bad = [{ ...good, colour: 'red' }, { ...good, colour: '#fff' }, { ...good, colour: '#00FF00' }, { app: 'shell' }, { colour: '#00ff00' }, { ...good, app: 'codex' }, null, 'text']
-  for (const body of bad) assert.equal((await visit('/api/colours', body)).status, 400, JSON.stringify(body))
-  assert.equal((await visit('/api/colours', { ...good, more: 'x'.repeat(17_000) })).status, 413)
-  assert.equal((await hub.get('/api/colours')).status, 404)
+  const good = { app: 'shell', color: '#00ff00' }
+  assert.deepEqual(await (await browser(hub.url)('/api/colors', good)).json(), { error: 'sign in first' })
+  assert.equal((await browser(hub.url)('/api/colors', good)).status, 401)
+  const bad = [{ ...good, color: 'red' }, { ...good, color: '#fff' }, { ...good, color: '#00FF00' }, { app: 'shell' }, { color: '#00ff00' }, { ...good, app: 'codex' }, null, 'text']
+  for (const body of bad) assert.equal((await visit('/api/colors', body)).status, 400, JSON.stringify(body))
+  assert.equal((await visit('/api/colors', { ...good, more: 'x'.repeat(17_000) })).status, 413)
+  assert.equal((await hub.get('/api/colors')).status, 404)
   const link = hub.store.createOwnerSetup('link', new Date())
   const signIn = await fetch(`${hub.url}/api/auth/owner/link`, {
     method: 'POST', headers: { 'content-type': 'application/json', origin: hub.url }, body: JSON.stringify({ token: link }),
   })
   const cookie = signIn.headers.getSetCookie().map((text) => text.split(';')[0]).join('; ')
   const post = async (headers: Record<string, string>, body = JSON.stringify(good)) =>
-    (await rawRequest(hub.port, '/api/colours', { method: 'POST', headers: { host: `localhost:${hub.port}`, cookie, ...headers }, body })).status
+    (await rawRequest(hub.port, '/api/colors', { method: 'POST', headers: { host: `localhost:${hub.port}`, cookie, ...headers }, body })).status
   for (const site of ['same-site', 'cross-site', 'none']) assert.equal(await post({ 'sec-fetch-site': site }), 403, site)
   assert.equal(await post({ host: 'cron.example.com' }), 403)
   assert.equal(await post({}, 'not json'), 400)
-  assert.deepEqual(hub.store.getColours().picked, {})
+  assert.deepEqual(hub.store.getColors().picked, {})
   assert.equal(await post({ 'sec-fetch-site': 'same-origin' }), 200)
 })
 
-test('an app nobody knows keeps the colour it first got', async () => {
+test('an app nobody knows keeps the color it first got', async () => {
   const { dataDir, store, json } = await api()
   const observe = (platform: string) =>
     store.putJob({ ...shellJob(platform), mode: 'observe', platform, run: undefined }, 'cli', CREATED)
-  const colours = async () => (await json('/api/plan?from=2026-01-05T00:00:00Z&to=2026-01-06T00:00:00Z&tz=UTC')).colours
+  const colors = async () => (await json('/api/plan?from=2026-01-05T00:00:00Z&to=2026-01-06T00:00:00Z&tz=UTC')).colors
   observe('n8n')
-  const first = await colours()
+  const first = await colors()
   assert.deepEqual(Object.keys(first), ['n8n'])
   observe('aider')
-  const second = await colours()
+  const second = await colors()
   assert.deepEqual(second.n8n, first.n8n)
   assert.notEqual(second.aider.hex, first.n8n.hex)
   const reopened = openStore(join(dataDir, 'cronthing.db'))
-  assert.deepEqual(coloursOf(reopened.getColours(), ['aider', 'n8n']), second)
+  assert.deepEqual(colorsOf(reopened.getColors(), ['aider', 'n8n']), second)
 })
 
 test('after a schedule edit the days before it show the real runs and none of the new times', async () => {

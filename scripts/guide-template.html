@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to use cronthing</title>
 <meta name="description" content="Install cronthing, write jobs, read the calendar, add machines and fix what goes wrong.">
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1330" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="images/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face { font-family: Hanken; src: url(fonts/HankenGrotesk.woff2) format("woff2"); font-weight: 100 900; }
 :root {
@@ -67,6 +70,7 @@ figure { margin-top: 24px; } figure img { display: block; width: 100%; height: a
 .menu { display: none; }
 @media (min-width: 901px) { li code { white-space: nowrap; } }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) 24%; gap: 20px; align-items: end; }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 8px; }
 footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--sm); }
 @media (max-width: 900px) {
   .frame { display: block; } html { scroll-padding-top: 76px; }
@@ -89,7 +93,7 @@ footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line);
 </aside>
 <main id="main" tabindex="-1">
 <!-- guide:content -->
-<footer>cronthing is licensed under the GNU Affero General Public License, version 3 only.</footer>
+<footer>cronthing is licensed under the GNU Affero General Public License, version 3 only. <nav aria-label="Legal and feedback"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></nav></footer>
 </main>
 </div>
 <template data-slot="map">
