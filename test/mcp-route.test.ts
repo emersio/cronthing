@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { request } from 'node:http'
 import { after, test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
@@ -92,8 +94,20 @@ test('/mcp answers a client on another computer, and only POST', async () => {
   for (const method of ['GET', 'DELETE']) assert.equal((await rawRequest(hub.port, '/mcp', { method, headers })).status, 405, method)
 })
 
-test('a body over 2 MB gets 413', async () => {
+test('a body over 2 MB gets 413 before it is sent', async () => {
   const hub = await startHub()
   const { accessToken } = await approveApp(hub)
-  assert.equal((await postMcp(hub, accessToken, { ...INITIALIZE, padding: 'x'.repeat(3_000_000) })).status, 413)
+  const sent = request({
+    host: '127.0.0.1',
+    port: hub.port,
+    path: '/mcp',
+    method: 'POST',
+    agent: false,
+    signal: AbortSignal.timeout(5_000),
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${accessToken}`, 'content-length': 3_000_000 },
+  })
+  sent.flushHeaders()
+  const [response] = await once(sent, 'response')
+  assert.equal(response.statusCode, 413)
+  sent.destroy()
 })
