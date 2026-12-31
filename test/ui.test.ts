@@ -32,6 +32,7 @@ interface Calendar {
   phaseOf(event: { occurrence: string; state: string | null }, now: number): string
   unlessToday(date: string, now: number): string | null
   headline(state: string, attempts: number): string
+  originOf(run: { origin: string | null; imported: boolean; reportedBy: string | null }, platform: string): string
   helloJob(zone: string): string
   skyAt(stops: Stop[], minute: number): [number, number, number]
   inkOn(colour: [number, number, number]): string
@@ -45,9 +46,9 @@ interface Calendar {
   duration(ms: number): string
 }
 
-const { dateOf, dayStart, addDays, mondayOf, minuteOf, phaseOf, unlessToday, headline, helloJob, skyAt, inkOn, hourRows, failures, ledgerOf, keyApps, stackDay, readRoute, writeRoute, duration }: Calendar =
+const { dateOf, dayStart, addDays, mondayOf, minuteOf, phaseOf, unlessToday, headline, originOf, helloJob, skyAt, inkOn, hourRows, failures, ledgerOf, keyApps, stackDay, readRoute, writeRoute, duration }: Calendar =
   new Function(`${calendar}
-return { dateOf, dayStart, addDays, mondayOf, minuteOf, phaseOf, unlessToday, headline, helloJob, skyAt, inkOn, hourRows, failures, ledgerOf, keyApps, stackDay, readRoute, writeRoute, duration }`)()
+return { dateOf, dayStart, addDays, mondayOf, minuteOf, phaseOf, unlessToday, headline, originOf, helloJob, skyAt, inkOn, hourRows, failures, ledgerOf, keyApps, stackDay, readRoute, writeRoute, duration }`)()
 
 const zone = process.env.TZ
 after(() => {
@@ -100,6 +101,14 @@ test('the run panel folds its details, the schedule and the job', async () => {
   const html = await (await (await signedIn(await startHub()))('/')).text()
   assert.deepEqual([...html.matchAll(/<details[^>]*>\s*<summary>(\w+)/g)].map((found) => found[1]), ['Details', 'Schedule', 'Job'])
   assert.equal(html.match(/<details/g)!.length, 3)
+})
+
+test('the run panel says where a record came from and which app reported it', () => {
+  const said = (origin: string | null, imported: boolean, reportedBy: string | null) => originOf({ origin, imported, reportedBy }, 'hermes')
+  assert.deepEqual(
+    [said('manual', false, null), said(null, false, null), said(null, false, 'Courier'), said(null, true, null), said(null, true, 'Courier')],
+    ['manual', 'reported', 'reported by Courier', 'read from hermes', 'read from hermes, summary by Courier'],
+  )
 })
 
 test('the run panel says first how a run went', () => {

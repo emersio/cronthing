@@ -13,17 +13,19 @@ const BODY_LIMIT_BYTES = 2 * 1024 * 1024
 export function mcpRoute(store: Store, auth: HubAuth, clock: () => Date): RequestListener {
   const resource = resourceOf(auth.options.baseURL)
   const metadata = new URL('/.well-known/oauth-protected-resource/mcp', resource).href
-  const handler = createMcpHandler(() => createMcpServer(store, clock))
+  const handler = createMcpHandler(({ authInfo }) => createMcpServer(store, clock, authInfo!.clientId))
   const guarded = requireMcpAuth(
     auth,
-    async (request, { azp, sub, iat }) => {
+    async (request, { azp, sub, iat, scope }) => {
       const [clientId, userId] = [azp as string, sub!]
       if (!(await hasGrant(auth, clientId, userId, new Date(iat! * 1_000)))) {
         const headers = { 'www-authenticate': `Bearer error="invalid_token", resource_metadata="${metadata}"` }
         return Response.json({ error: "this app's approval was revoked" }, { status: 401, headers })
       }
       store.markAgentUsed(clientId, userId, clock())
-      return handler.fetch(request)
+      const token = request.headers.get('authorization')!.replace(/^Bearer /i, '')
+      const scopes = typeof scope === 'string' ? scope.split(' ') : []
+      return handler.fetch(request, { authInfo: { token, clientId, scopes } })
     },
     { resource },
   )

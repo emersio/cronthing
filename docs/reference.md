@@ -241,7 +241,7 @@ Runs of one job never overlap. A due time waits while the previous run is active
 
 Edit the file and add it again. A file with an `id` that exists replaces the whole job, so keep your job files.
 
-To pause a job, set `enabled: false` and add it. Its waiting runs are discarded and do not come back, an active run finishes, and `cronthing run` still works. Set it back to `true` to resume. There is no command that deletes a job, and cronthing never deletes history or logs. An agent's report for an `observe` job can replace an earlier report for the same time.
+To pause a job, set `enabled: false` and add it. Its waiting runs are discarded and do not come back, an active run finishes, and `cronthing run` still works. Set it back to `true` to resume. There is no command that deletes a job, and cronthing never deletes history or logs. An agent's report for an `observe` job can replace an earlier report for the same time. It cannot replace how a run ended once cronthing has read that from the app that ran it.
 
 ## The calendar
 
@@ -279,7 +279,7 @@ The page follows your light or dark setting, and shows one day at a time on a ph
 
 ### Look into a run
 
-Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job's recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code.
+Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job's recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code. For a run that cronthing did not make, Origin names the agent app that reported it, or says that cronthing read it from the app that ran it.
 
 ![A failed run opened from the calendar, with its reason and its log](../site/images/run-failed.webp)
 *A failed run. The log says what to do: sign Codex in on that machine.*
@@ -408,7 +408,7 @@ hermes mcp add cronthing --url http://localhost:4270/mcp --auth oauth
 
 For a hub on another machine, use its public address, such as `https://cron.example.com/mcp`.
 
-The app opens a page in your browser, and you approve it there. The page names the app and the address it returns to. The name comes from the app itself or from a document at an https address the app names. Nobody has checked it in either case.
+The app opens a page in your browser, and you approve it there. The page names the app and the address it returns to. The name comes from the app itself or from a document at an https address the app names, and the page then shows the host of that address. Nobody has checked the name in either case.
 
 An app registers with the hub before you see that page. The hub forgets an app you have not approved after 24 hours, or sooner once 100 newer ones have registered, so that strangers cannot pile up registrations. A revoked app is forgotten 24 hours after the revoke.
 
@@ -424,18 +424,19 @@ An app registers with the hub before you see that page. The hub forgets an app y
 
 | An agent can | No tool lets an agent |
 | --- | --- |
-| List jobs, and see how runs ended | Read a log, or the prompt of a job you added |
+| List jobs, and see how runs ended | Read a log, the prompt of a job you added, or what a job an agent added found |
 | Add read-only jobs for Claude Code and Codex | Add shell jobs, use secrets or get more access |
 | Change jobs that an agent added | Change a job you added |
 | Start any trigger job now, yours included | Start a job that another platform runs |
+| Report runs of `observe` jobs, under its name | Change how a run ended once cronthing has read that from the app that ran it |
 
-Agents can read the schedule of every job, and how its runs ended, with the exit code and the agent's summary. No tool returns a log, the prompt of a job you added, or the output of a shell job. Tools do return a job's adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.
+Agents can read the schedule of every job, and how its runs ended, with the exit code. They get the agent's summary of a run only when you added the job, and the summary an app reported for an `observe` job. No tool returns a log, the prompt of a job you added, the output of a shell job, or the summary of a run that cronthing made for a job an agent added. You read that summary in the calendar or with `cronthing logs`. It stays withheld for those runs when you later add a job with the same id. A run made by cronthing 0.2.0 has no summary in the tools either, whoever added its job. Tools do return a job's adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.
 
-> An approved app can still make an agent read files. It can add a read-only job in any folder, start it, and read the agent's summary, up to 2,000 characters a run. With Codex that reaches any file you can read, `secrets.env` included. Approve only apps you would let read those files.
+> A job an agent added still reads files where it runs: with Claude Code those in the folder the app chose, with Codex any file you can read, `secrets.env` included. The tools tell the app whether each run ended ok and when, not what the agent said. Through many runs an app could still learn a little about a file that way, and you see each of those runs on the calendar. Approve only apps you trust to add jobs.
 
 To teach an agent when to use the tools, copy [SKILL.md](https://github.com/emersio/cronthing/blob/main/plugins/skill/SKILL.md) to `~/.claude/skills/cronthing/SKILL.md` for Claude Code, or to `~/.agents/skills/cronthing/SKILL.md` for Codex.
 
-`cronthing agents` lists the apps you approved. `cronthing agent revoke <id>` ends an app's access at its next request, and it has to be approved again. Claude Code, Codex and other apps with a document published by their maker count as one app on all your computers, so revoking one ends its access on every computer. A new owner login does not end it.
+`cronthing agents` lists the apps you approved, each with the address of the document its name comes from, or `self-registered`. `cronthing agent revoke <id>` ends an app's access at its next request, and it has to be approved again. Claude Code, Codex and other apps named by a document count as one app on all your computers, so revoking one ends its access on every computer. A new owner login does not end it.
 
 ### Show jobs from other apps
 
@@ -460,9 +461,11 @@ A schedule that cronthing's cron accepts is shown as it is. For any other schedu
 
 An imported job is an `observe` job with its app as platform. Its id is the platform and a code made from the app's own id for it, so it stays when the job is renamed. It follows its original's name, schedule and on or off state. When the original is deleted, the job is marked as removed and keeps its history. When the app's files are missing or not in the expected format, the jobs stay as they were and `cronthing runners` and the page show the problem.
 
+How a run ended, as cronthing read it from Hermes, stands. An agent's report can add a summary to such a run, not change how it ended. When an agent reported a run before cronthing read it, what cronthing reads replaces how it ended and keeps the summary.
+
 #### Another scheduler of your own
 
-Any platform can report to cronthing. Add a job with `mode: observe` and a `platform` name, without a `run` block, and let its agent call the `report_run` tool when it is done.
+Any platform can report to cronthing. Add a job with `mode: observe` and a `platform` name, without a `run` block, and let its agent call the `report_run` tool when it is done. Each report is recorded with the agent app that made it.
 
 ### Take over a job from another app
 
@@ -529,7 +532,7 @@ Every command but `version` and `update` takes `--data-dir <dir>`. The `import` 
 | `cronthing owner setup <kind>` | Print a link that sets a `password` or `passkey` |
 | `cronthing feed link <url>` | Create the private calendar link, replacing an earlier one |
 | `cronthing feed revoke` | Turn that link off |
-| `cronthing agents` | List the approved agent apps: id, name, how the app identified itself, where it returns after sign-in, when it was approved and last used |
+| `cronthing agents` | List the approved agent apps: id, name, the address of the document the name comes from or `self-registered`, where it returns after sign-in, when it was approved and last used |
 | `cronthing agent revoke <id>` | End one app's access. It has to be approved again |
 | `cronthing version` | Print the version |
 | `cronthing update` | Install the newest version |

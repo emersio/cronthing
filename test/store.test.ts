@@ -80,11 +80,30 @@ test('only a change to when a job runs moves the start of its schedule', () => {
 test('an occurrence that has a run gets no lease', () => {
   const store = openStore(join(dir, 'reported.db'))
   const job = store.putJob(spec, 'cli', t1)
-  store.reportRun(job, t1.toISOString(), 'ok', null, t1)
+  store.reportRun(job, t1.toISOString(), 'ok', null, 'app-1', t1)
   assert.equal(store.createLease('backup', t1.toISOString(), 'schedule', job.hash), false)
   assert.equal(store.createLease('backup', t2.toISOString(), 'schedule', job.hash), true)
   assert.deepEqual(store.listLeases(['pending']).map(({ occurrence }) => occurrence), [t2.toISOString()])
   store.close()
+})
+
+test('a database made before runs named their reporter gains the columns and keeps its runs', () => {
+  const path = join(dir, 'earlier.db')
+  const earlier = new DatabaseSync(path)
+  earlier.exec(`CREATE TABLE runs (job_id TEXT NOT NULL, occurrence TEXT NOT NULL, status TEXT NOT NULL, summary TEXT,
+    reason TEXT, spec_hash TEXT NOT NULL, runner_id TEXT, adapter TEXT, adapter_version TEXT, agent_version TEXT, model TEXT,
+    attempt INTEGER, started_at TEXT, ended_at TEXT, exit_code INTEGER, log_path TEXT, PRIMARY KEY (job_id, occurrence))`)
+  earlier.prepare('INSERT INTO runs (job_id, occurrence, status, spec_hash) VALUES (?, ?, ?, ?)').run('backup', t1.toISOString(), 'ok', 'h')
+  earlier.close()
+
+  const store = openStore(path)
+  const job = store.putJob(spec, 'cli', t1)
+  const kept = store.getRun('backup', t1.toISOString())!
+  assert.deepEqual([kept.status, kept.reportedBy, kept.imported], ['ok', null, false])
+  store.reportRun(job, t2.toISOString(), 'ok', null, 'app-1', t2)
+  assert.equal(store.getRun('backup', t2.toISOString())!.reportedBy, 'app-1')
+  store.close()
+  openStore(path).close()
 })
 
 test('jobs are listed by id and a missing one is undefined', () => {
@@ -150,7 +169,7 @@ test('the schema has every table and the database is in WAL mode', () => {
   ])
   assert.deepEqual(columns('runs'), [
     'job_id', 'occurrence', 'status', 'summary', 'reason', 'spec_hash', 'runner_id', 'adapter', 'adapter_version',
-    'agent_version', 'model', 'attempt', 'started_at', 'ended_at', 'exit_code', 'log_path',
+    'agent_version', 'model', 'attempt', 'started_at', 'ended_at', 'exit_code', 'log_path', 'reported_by', 'imported',
   ])
   assert.deepEqual(columns('meta'), ['key', 'value'])
   assert.equal(db.prepare('PRAGMA journal_mode').get()?.journal_mode, 'wal')
@@ -192,9 +211,9 @@ test('closing an attempt returns a failed lease to pending, then records the fin
     t2,
   )
   assert.equal(done.state, 'done')
-  assert.deepEqual(done.attempts.map((attempt) => [attempt.runnerId, attempt.outcome, attempt.reason]), [
-    ['r1', 'failed', 'exit 1'],
-    ['r2', 'ok', null],
+  assert.deepEqual(done.attempts.map((attempt) => [attempt.runnerId, attempt.source, attempt.outcome, attempt.reason]), [
+    ['r1', 'cli', 'failed', 'exit 1'],
+    ['r2', 'cli', 'ok', null],
   ])
   assert.deepEqual(store.listLeases(['done']), [done])
   assert.deepEqual(store.getRun('echo', occurrence), {
@@ -214,6 +233,8 @@ test('closing an attempt returns a failed lease to pending, then records the fin
     endedAt: occurrence,
     exitCode: 0,
     logPath: 'logs/echo/2026-01-02T00-00-00.000Z.log',
+    reportedBy: null,
+    imported: false,
   })
   store.close()
 })

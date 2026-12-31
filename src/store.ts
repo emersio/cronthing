@@ -85,6 +85,8 @@ CREATE TABLE IF NOT EXISTS agent_use (
 );
 `
 
+const ADDED_RUN_COLUMNS = ['reported_by TEXT', 'imported INTEGER NOT NULL DEFAULT 0']
+
 export type JobSource = 'cli' | 'mcp' | 'import'
 
 export type MirrorState = 'on' | 'off' | 'removed'
@@ -133,6 +135,7 @@ export interface Attempt {
   attempt: number
   runnerId: string
   adapter: string
+  source?: JobSource
   startedAt: string
   endedAt: string | null
   outcome: 'ok' | 'failed' | 'expired' | null
@@ -169,6 +172,8 @@ export interface Run {
   endedAt: string | null
   exitCode: number | null
   logPath: string | null
+  reportedBy: string | null
+  imported: boolean
 }
 
 export interface AgentUse {
@@ -213,7 +218,7 @@ export interface Store {
   closeAttempt(lease: Lease, end: AttemptEnd, now: Date): Lease
   skipLease(lease: Lease, reason: string, now: Date): void
   getRun(jobId: string, occurrence: string): Run | undefined
-  reportRun(job: Job, occurrence: string, status: 'ok' | 'failed', summary: string | null, now: Date): void
+  reportRun(job: Job, occurrence: string, status: 'ok' | 'failed', summary: string | null, reportedBy: string, now: Date): Run
   importRun(job: Job, run: Pick<Run, 'occurrence' | 'status' | 'reason' | 'startedAt' | 'endedAt'>): void
   listLeaseStates(from: Date, to: Date): LeaseStatus[]
   listRunStatuses(from: Date, to: Date): RunStatus[]
@@ -267,6 +272,8 @@ const UNATTEMPTED = {
   startedAt: null,
   exitCode: null,
   logPath: null,
+  reportedBy: null,
+  imported: false,
 }
 
 export function logPath(jobId: string, occurrence: string): string {
@@ -332,6 +339,8 @@ function toRun(row: Record<string, unknown>): Run {
     endedAt: row.ended_at as string | null,
     exitCode: row.exit_code as number | null,
     logPath: row.log_path as string | null,
+    reportedBy: row.reported_by as string | null,
+    imported: row.imported === 1,
   }
 }
 
@@ -340,6 +349,12 @@ export function openStore(path: string): Store {
   db.exec('PRAGMA busy_timeout = 5000')
   db.exec('PRAGMA journal_mode = WAL')
   db.exec(SCHEMA)
+  db.exec('BEGIN IMMEDIATE')
+  const columns = db.prepare('PRAGMA table_info(runs)').all().map(({ name }) => name)
+  for (const column of ADDED_RUN_COLUMNS) {
+    if (!columns.includes(column.split(' ')[0]!)) db.exec(`ALTER TABLE runs ADD COLUMN ${column}`)
+  }
+  db.exec('COMMIT')
 
   const timing = (table: 'jobs' | 'excluded') =>
     `json_extract(${table}.spec, '$.schedule', '$.timezone', '$.enabled', '$.mode')`
@@ -399,19 +414,23 @@ export function openStore(path: string): Store {
   const insertRun = db.prepare(`
     INSERT INTO runs (
       job_id, occurrence, status, summary, reason, spec_hash, runner_id, adapter, adapter_version,
-      agent_version, model, attempt, started_at, ended_at, exit_code, log_path
+      agent_version, model, attempt, started_at, ended_at, exit_code, log_path, reported_by, imported
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `)
   const recordRun = (run: Run) => {
     insertRun.run(
       run.jobId, run.occurrence, run.status, run.summary, run.reason, run.specHash, run.runnerId, run.adapter,
       run.adapterVersion, run.agentVersion, run.model, run.attempt, run.startedAt, run.endedAt, run.exitCode,
-      run.logPath,
+      run.logPath, run.reportedBy, run.imported ? 1 : 0,
     )
   }
   const selectRun = db.prepare('SELECT * FROM runs WHERE job_id = ? AND occurrence = ?')
   const deleteRun = db.prepare('DELETE FROM runs WHERE job_id = ? AND occurrence = ?')
+  const annotateRun = db.prepare('UPDATE runs SET summary = ?, reported_by = ? WHERE job_id = ? AND occurrence = ?')
+  const replaceOutcome = db.prepare(`
+    UPDATE runs SET status = ?, reason = ?, started_at = ?, ended_at = ?, imported = 1 WHERE job_id = ? AND occurrence = ?
+  `)
 
   const between = (table: 'leases' | 'runs', columns: string) =>
     db.prepare(`
@@ -517,6 +536,7 @@ export function openStore(path: string): Store {
             attempt: lease.attempt,
             runnerId,
             adapter: job.spec.run!.adapter,
+            source: job.source,
             startedAt,
             endedAt: null,
             outcome: null,
@@ -561,6 +581,8 @@ export function openStore(path: string): Store {
         endedAt,
         exitCode: end.exitCode ?? null,
         logPath: logPath(lease.jobId, lease.occurrence),
+        reportedBy: null,
+        imported: false,
       })
       return saveLease({ ...lease, attempts, state: end.outcome === 'expired' ? 'expired' : 'done' })
     },
@@ -591,13 +613,19 @@ export function openStore(path: string): Store {
       const row = selectRun.get(jobId, occurrence)
       return row && toRun(row)
     },
-    reportRun(job, occurrence, status, summary, now) {
-      deleteRun.run(job.id, occurrence)
-      recordRun({ ...UNATTEMPTED, jobId: job.id, occurrence, status, summary, specHash: job.hash, endedAt: now.toISOString() })
+    reportRun(job, occurrence, status, summary, reportedBy, now) {
+      if (selectRun.get(job.id, occurrence)?.imported) annotateRun.run(summary, reportedBy, job.id, occurrence)
+      else {
+        deleteRun.run(job.id, occurrence)
+        recordRun({ ...UNATTEMPTED, jobId: job.id, occurrence, status, summary, reportedBy, specHash: job.hash, endedAt: now.toISOString() })
+      }
+      return toRun(selectRun.get(job.id, occurrence)!)
     },
     importRun(job, run) {
-      if (selectRun.get(job.id, run.occurrence)) return
-      recordRun({ ...UNATTEMPTED, ...run, jobId: job.id, specHash: job.hash })
+      const recorded = selectRun.get(job.id, run.occurrence)
+      if (recorded?.imported) return
+      if (recorded) replaceOutcome.run(run.status, run.reason, run.startedAt, run.endedAt, job.id, run.occurrence)
+      else recordRun({ ...UNATTEMPTED, ...run, imported: true, jobId: job.id, specHash: job.hash })
     },
     listLeaseStates: (from, to) =>
       selectLeaseStates.all(from.toISOString(), to.toISOString()) as unknown as LeaseStatus[],

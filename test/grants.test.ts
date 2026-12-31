@@ -73,6 +73,19 @@ test('an app that returns to several ports is listed with each host once', async
   assert.equal(grant!.returnHost, 'localhost,127.0.0.1,com.example.app:')
 })
 
+test('an app named by a document is listed with the address of that document', async () => {
+  const hub = await startHub()
+  const { adapter } = await hub.auth.$context
+  await approveApp(hub, { name: 'Named' })
+  const { id: _, ...registered } = (await adapter.findOne<{ id: string }>({ model: 'oauthClient', where: [] }))!
+  const { id: __, ...consent } = (await adapter.findOne<{ id: string }>({ model: 'oauthConsent', where: [] }))!
+  const clientId = 'https://apps.example/client.json'
+  await adapter.create({ model: 'oauthClient', data: { ...registered, clientId, name: 'Published' } })
+  await adapter.create({ model: 'oauthConsent', data: { ...consent, clientId } })
+  const grants = await listGrants(hub.auth, hub.store)
+  assert.deepEqual(grants.map(({ app, identifiedBy }) => [app, identifiedBy]).sort(), [['Named', 'self-registered'], ['Published', clientId]])
+})
+
 test('grants are listed however many apps registered', async () => {
   const hub = await startHub()
   const { adapter } = await hub.auth.$context

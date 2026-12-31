@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { test } from 'node:test'
+import { after, test } from 'node:test'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
 import { hubClient } from '../src/hub-client.ts'
 import { parse as parseYaml } from 'yaml'
@@ -261,7 +261,7 @@ test('a report creates mirrors that follow renames, pauses and deletions and kee
     enabled: true,
     catchup: 'skip',
   })
-  store.reportRun(job, '2026-12-25T08:00:00.000Z', 'ok', null, NOW)
+  store.reportRun(job, '2026-12-25T08:00:00.000Z', 'ok', null, 'app-1', NOW)
 
   applyMirrorReport(store, 'local', report({ jobs: [original({ name: 'Renamed', enabled: false })] }), NOW)
   assert.equal(store.getJob(id)!.name, 'Renamed')
@@ -280,13 +280,6 @@ test('a report creates mirrors that follow renames, pauses and deletions and kee
 test('reported runs are recorded once, never over an earlier result, and not for a job taken over', () => {
   const store = hub()
   const id = mirrorId('hermes', KEY, 'h1')
-  const ended = (occurrence: string, status: string, reason: string | null = null) => ({
-    occurrence,
-    status,
-    reason,
-    startedAt: occurrence,
-    endedAt: occurrence,
-  })
   applyMirrorReport(
     store,
     'local',
@@ -370,19 +363,59 @@ test('a report is checked as strictly as a job file', () => {
   assert.deepEqual(store.listJobs(), [])
 })
 
-test('agents see mirrors as added by the platform and cannot register them again', async () => {
-  const store = hub()
-  applyMirrorReport(store, 'local', report({ jobs: [original()] }), NOW)
+async function agent(store: ReturnType<typeof hub>) {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
-  await createMcpServer(store, () => NOW).connect(serverSide)
+  await createMcpServer(store, () => NOW, 'app-1').connect(serverSide)
   const client = new Client({ name: 'test', version: '1' })
   await client.connect(clientSide)
-  const call = async (name: string, args: Record<string, unknown>) => {
+  after(() => client.close())
+  return async (name: string, args: Record<string, unknown>) => {
     const { content, isError } = await client.callTool({ name, arguments: args })
     const [item] = content
     assert.ok(item?.type === 'text')
     return { text: item.text, refused: isError === true }
   }
+}
+
+const ended = (occurrence: string, status: string, reason: string | null = null) => ({
+  occurrence,
+  status,
+  reason,
+  startedAt: occurrence,
+  endedAt: occurrence,
+})
+
+test('a report adds its summary to a run read from the platform and leaves the outcome', async () => {
+  const store = hub()
+  const id = mirrorId('hermes', KEY, 'h1')
+  const at = '2026-12-25T08:00:00.000Z'
+  applyMirrorReport(store, 'local', report({ jobs: [original({ runs: [ended(at, 'failed', 'no network')] })] }), NOW)
+  const call = await agent(store)
+  assert.deepEqual(await call('report_run', { id, status: 'ok', summary: 'all fine', occurrence: at }), {
+    text: `recorded the summary of ${id} at ${at}; its outcome, failed, was read from hermes`,
+    refused: false,
+  })
+  const { status, reason, startedAt, summary, reportedBy, imported } = store.getRun(id, at)!
+  assert.deepEqual([status, reason, startedAt, summary, reportedBy, imported], ['failed', 'no network', at, 'all fine', 'app-1', true])
+})
+
+test('a run read from the platform takes the place of an earlier report and keeps its summary', async () => {
+  const store = hub()
+  const id = mirrorId('hermes', KEY, 'h1')
+  const at = '2026-12-25T08:00:00.000Z'
+  applyMirrorReport(store, 'local', report({ jobs: [original()] }), NOW)
+  const call = await agent(store)
+  assert.equal((await call('report_run', { id, status: 'ok', summary: 'all fine', occurrence: at })).refused, false)
+  assert.deepEqual([store.getRun(id, at)!.status, store.getRun(id, at)!.imported], ['ok', false])
+  applyMirrorReport(store, 'local', report({ jobs: [original({ runs: [ended(at, 'failed', 'no network')] })] }), NOW)
+  const { status, reason, startedAt, summary, reportedBy, imported } = store.getRun(id, at)!
+  assert.deepEqual([status, reason, startedAt, summary, reportedBy, imported], ['failed', 'no network', at, 'all fine', 'app-1', true])
+})
+
+test('agents see mirrors as added by the platform and cannot register them again', async () => {
+  const store = hub()
+  applyMirrorReport(store, 'local', report({ jobs: [original()] }), NOW)
+  const call = await agent(store)
   const id = mirrorId('hermes', KEY, 'h1')
   assert.equal(JSON.parse((await call('list_jobs', {})).text)[0].addedBy, 'platform')
   const observe = { name: 'Weekday', schedule: '0 9 * * 1-5', mode: 'observe', platform: 'hermes' }
@@ -395,7 +428,6 @@ test('agents see mirrors as added by the platform and cannot register them again
     refused: true,
   })
   assert.equal((await call('report_run', { id, status: 'ok', occurrence: '2026-12-25T08:00:00Z' })).refused, false)
-  await client.close()
 })
 
 test('the hub learns mirrors from its own runner, then from a remote one after a move, with the same ids and history', async () => {
@@ -409,7 +441,7 @@ test('the hub learns mirrors from its own runner, then from a remote one after a
 
   const builtIn = await startRunner({ api: runnerApi(store, 'local', { dataDir, clock: () => NOW }), adapters: [], dataDir: local, importMs: 20 })
   const job = await until(() => store.getJob(id))
-  store.reportRun(job, '2026-12-25T09:00:00.000Z', 'ok', null, NOW)
+  store.reportRun(job, '2026-12-25T09:00:00.000Z', 'ok', null, 'app-1', NOW)
   await builtIn.stop()
 
   const moved = join(dataDir, 'moved')
@@ -508,7 +540,7 @@ test('a taken-over job keeps its history, is not overwritten and warns until its
   const store = hub()
   const id = mirrorId('hermes', KEY, 'h1')
   applyMirrorReport(store, 'local', report({ jobs: [original()] }), NOW)
-  store.reportRun(store.getJob(id)!, '2026-12-25T08:00:00.000Z', 'ok', null, NOW)
+  store.reportRun(store.getJob(id)!, '2026-12-25T08:00:00.000Z', 'ok', null, 'app-1', NOW)
   const taken = shellJob(id, {}, { name: 'Mine' })
   store.putJob(taken, 'cli', NOW)
   assert.equal(originalWarning(store.getJob(id)!), 'the original is still on in hermes, switch it off there, or both run')

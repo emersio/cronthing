@@ -12,6 +12,7 @@ import { shellJob, tempDir } from './helpers.ts'
 const T = Date.parse('2026-01-01T00:00:00Z')
 const iso = (ms: number) => new Date(T + ms).toISOString()
 const HOUR = 3_600_000
+const APP = 'app-1'
 const DAY = 24 * HOUR
 
 const inbox = (run: Record<string, unknown> = {}, overrides: Record<string, unknown> = {}) => ({
@@ -45,7 +46,7 @@ async function connected() {
   const clock = () => new Date(T + time.ms)
   const client = new Client({ name: 'test', version: '1' })
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
-  await Promise.all([createMcpServer(store, clock).connect(serverSide), client.connect(clientSide)])
+  await Promise.all([createMcpServer(store, clock, APP).connect(serverSide), client.connect(clientSide)])
   after(() => client.close())
   return { dataDir, store, time, clock, client, call: caller(client) }
 }
@@ -173,6 +174,13 @@ test('report_run records the latest scheduled occurrence and replaces an earlier
 
   assert.equal((await call('report_run', { id: 'seen', status: 'ok', occurrence: '2026-01-01T04:00:00+01:00' })).refused, false)
   assert.equal(store.getRun('seen', iso(3 * HOUR))!.status, 'ok')
+})
+
+test('a report carries the app that made it', async () => {
+  const { store, call } = await connected()
+  await call('register_job', seen())
+  await call('report_run', { id: 'seen', status: 'ok', occurrence: iso(3 * HOUR) })
+  assert.equal(store.getRun('seen', iso(3 * HOUR))!.reportedBy, APP)
 })
 
 async function besideAnotherJob() {
@@ -360,6 +368,24 @@ test('show_job gives the newest runs of a job the user added, without its spec',
   ])
   assert.doesNotMatch(text, /hidden/)
   assert.deepEqual((await show('show_job', { id: 'inbox', limit: 1 })).value.runs, value.runs.slice(0, 1))
+})
+
+test("show_job withholds what an agent's job found, also after the user adds a job with its id", async () => {
+  const { store, api, clock, call, reachHour, claim } = await besideAnotherJob()
+  await call('register_job', inbox())
+  reachHour(1)
+  await api.complete(await claim(), { status: 'ok', exitCode: 0, summary: 'the hidden answer', adapterVersion: '1' })
+  const show = reader(call)
+  const first = await show('show_job', { id: 'inbox' })
+  assert.deepEqual([first.value.runs[0].state, first.value.runs[0].summary], ['ok', null])
+  assert.doesNotMatch(first.text, /hidden/)
+
+  store.putJob(parseSpec(inbox()), 'cli', clock())
+  reachHour(2)
+  await api.complete(await claim(), { status: 'ok', exitCode: 0, summary: 'three open questions', adapterVersion: '1' })
+  const { text, value } = await show('show_job', { id: 'inbox' })
+  assert.deepEqual(value.runs.map(({ summary }: { summary: string | null }) => summary), ['three open questions', null])
+  assert.doesNotMatch(text, /hidden/)
 })
 
 test('show_job says why a run waits and gives the exit code of a shell run, not its output', async () => {

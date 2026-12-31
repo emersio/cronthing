@@ -39,6 +39,12 @@ function headline(state, attempts) {
   return ['ok', 'failed', 'skipped'].includes(state) && attempts > 1 ? word + ' after ' + attempts + ' attempts' : word
 }
 
+function originOf({ origin, imported, reportedBy }, platform) {
+  if (origin) return origin
+  if (imported) return 'read from ' + platform + (reportedBy ? ', summary by ' + reportedBy : '')
+  return reportedBy ? 'reported by ' + reportedBy : 'reported'
+}
+
 const helloJob = (zone) => [
   'id: hello',
   'name: Say hello',

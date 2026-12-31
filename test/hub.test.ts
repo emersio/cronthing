@@ -115,7 +115,7 @@ test('claim opens an attempt, writes its log header and returns the job', async 
     state: 'leased',
     origin: 'schedule',
     specHash: specHash(job),
-    attempts: [{ attempt: 1, runnerId: 'r1', startedAt: iso(1_000), adapter: 'shell', endedAt: null, outcome: null, reason: null }],
+    attempts: [{ attempt: 1, runnerId: 'r1', startedAt: iso(1_000), adapter: 'shell', source: 'cli', endedAt: null, outcome: null, reason: null }],
   })
   assert.equal(
     readFileSync(join(dataDir, 'logs/job/2026-01-01T00-00-00.000Z.log'), 'utf8'),
@@ -340,6 +340,8 @@ test('a failure goes back to pending until the last attempt records it', async (
     endedAt: iso(0),
     exitCode: 3,
     logPath: 'logs/job/2026-01-01T00-00-00.000Z.log',
+    reportedBy: null,
+    imported: false,
   })
   assert.equal(
     readFileSync(join(dataDir, 'logs/job/2026-01-01T00-00-00.000Z.log'), 'utf8'),

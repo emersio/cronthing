@@ -11,6 +11,7 @@ import { openStore } from '../src/store.ts'
 import type { Store } from '../src/store.ts'
 import { setPassword } from '../src/owner.ts'
 import { browser, rawRequest, shellJob, signedIn, startHub } from './helpers.ts'
+import { registerApp } from './oauth.ts'
 
 const CREATED = new Date('2026-01-01T00:00:00Z')
 const OCCURRENCE = '2026-01-05T03:00:00.000Z'
@@ -52,7 +53,7 @@ function addBusy(store: Store): void {
   store.transaction(() => {
     for (let minute = 0; minute < 120; minute++) {
       if (minute % 2) store.createLease('seen', occurrence(minute), 'manual', job.hash)
-      else store.reportRun(job, occurrence(minute), 'ok', `run ${minute}`, CREATED)
+      else store.reportRun(job, occurrence(minute), 'ok', `run ${minute}`, 'app-1', CREATED)
     }
   })
 }
@@ -218,6 +219,8 @@ test('a job shows its spec, its attempts with runner names and why a pending run
         attempts: [],
         summary: null,
         reason: null,
+        imported: false,
+        reportedBy: null,
         specHash: specHash(job),
         adapterVersion: null,
         agentVersion: null,
@@ -234,6 +237,8 @@ test('a job shows its spec, its attempts with runner names and why a pending run
         attempts: attempts.map((attempt) => ({ ...attempt, runnerName: 'box' })),
         summary: 'hi',
         reason: null,
+        imported: false,
+        reportedBy: null,
         specHash: specHash(job),
         adapterVersion: '1',
         agentVersion: '2',
@@ -259,6 +264,20 @@ test('a job lists its latest 100 occurrences, reported ones included', async () 
   )
   assert.deepEqual([runs[0].state, runs[0].origin], ['pending', 'manual'])
   assert.deepEqual([runs[1].state, runs[1].origin, runs[1].attempts], ['ok', null, []])
+})
+
+test('a job shows which app reported a run, by name while the app is known, and which runs were read from the platform', async () => {
+  const hub = await api()
+  const { store, json } = hub
+  const job = store.putJob({ ...shellJob('seen'), mode: 'observe', platform: 'hermes', run: undefined }, 'import', CREATED)
+  store.importRun(job, { occurrence: occurrence(3), status: 'failed', reason: 'no network', startedAt: occurrence(3), endedAt: occurrence(3) })
+  store.reportRun(job, occurrence(2), 'ok', null, await registerApp(hub, 'Tab\tbed reporter'), CREATED)
+  store.reportRun(job, occurrence(1), 'ok', null, 'forgotten', CREATED)
+  const { runs } = await json('/api/jobs/seen')
+  assert.deepEqual(
+    runs.map(({ imported, reportedBy }: { imported: boolean; reportedBy: string | null }) => [imported, reportedBy]),
+    [[true, null], [false, 'Tab bed reporter'], [false, 'forgotten']],
+  )
 })
 
 test('an older occurrence is added to the latest 100 when asked for', async () => {

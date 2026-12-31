@@ -298,26 +298,29 @@ export const spentPage = ownerPage({
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (letter) => `&#${letter.charCodeAt(0)};`)
 
 const ABILITIES = [
-  'See every job, its schedule and how its runs ended',
-  'Register read-only jobs for Claude Code and Codex',
+  'See every job, its schedule and how its runs ended, with the summaries of jobs you added',
+  'Add read-only jobs for Claude Code and Codex, in any folder',
   'Start any job cronthing runs, yours included',
-  'Report runs of jobs that other platforms run',
+  'Report runs of jobs that other platforms run, under its name',
 ]
 
 const tick = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 7l3 3l5.5-7.5"/></svg>'
 
-export const consentPage = ({ app, documented, returnHost }: { app: string; documented: boolean; returnHost: string }) =>
+const namedBy = (document: string | null) =>
+  document ? `The name comes from a document at <b>${escapeHtml(new URL(document).host)}</b>.` : 'The app gave this name itself.'
+
+export const consentPage = ({ app, document, returnHost }: { app: string; document: string | null; returnHost: string }) =>
   ownerPage({
     title: 'Approve an app',
     heading: `Let ${escapeHtml(app)} use this hub?`,
     body: `${notice}
 <section id="request">
-  ${documented ? '<p>The name comes from a document its maker published.</p>' : '<p class="care">The app gave this name itself. Nobody has checked it.</p>'}
+  <p class="care">${namedBy(document)} Nobody has checked it.</p>
   <div>
     <p>It will be able to:</p>
     <ul>${ABILITIES.map((ability) => `<li>${tick}${ability}</li>`).join('')}</ul>
   </div>
-  <p>It cannot see the logs, prompts or secrets of your jobs.</p>
+  <p>It cannot read logs, the prompts of jobs you added, or what the jobs it adds find.</p>
   <p>Approving returns you to <b>${escapeHtml(returnHost)}</b>.</p>
   <div class="choice">
     <button id="approve" type="button">Approve</button>
