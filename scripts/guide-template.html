@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use cronthing</title>
+<meta name="description" content="Install cronthing, write jobs, read the calendar, add machines and fix what goes wrong.">
+<link rel="icon" type="image/png" href="images/icon-32.png">
+<style>
+@font-face { font-family: Hanken; src: url(fonts/HankenGrotesk.woff2) format("woff2"); font-weight: 100 900; }
+:root {
+  color-scheme: light dark;
+  --page: #fff; --wash: #edf3fc; --text: #101b48; --muted: #4a5786; --line: #101b4829; --accent: #8a4500; --amber: #ffc46b; --code: #0f1a45; --on-code: #e6edff; --red: #ab1a2b;
+  --sky: linear-gradient(#c3ccef, #c9d2f3 22%, #d3d6f4 30%, #e6d6ec 34%, #fbdcc8 37%, #e4f2fc 42%, #d3eafb 55%, #dfeffb 63%, #fcdcbd 68%, #ecd0de 72%, #d0d3f1 77%, #c3ccef);
+  --heading: 2rem; --body: 1.0625rem; --sm: 0.9375rem; --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root { --page: #0a1330; --wash: #15204b; --text: #eef3ff; --muted: #aebbe0; --line: #ffffff2e; --accent: #ffc46b; --code: #050b20; --sky: #101b45; --red: #ff9d8f; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 var(--body)/1.6 Hanken, sans-serif; font-variant-numeric: tabular-nums; }
+h1, h2, h3, p, ul, ol, pre, figure, dl, dd { margin: 0; padding: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; } .skip:focus { top: 8px; left: 8px; z-index: 9; padding: 8px 14px; background: var(--page); }
+.frame { display: grid; grid-template-columns: 292px minmax(0, 1fr); }
+aside { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; background: var(--sky); }
+.brand { display: flex; align-items: center; gap: 9px; padding: 20px 24px 14px; color: var(--text); font-size: 1.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-decoration: none; }
+.brand svg { width: 32px; }
+.find { padding: 0 20px 10px; }
+.find label { display: block; padding: 0 4px 4px; font-size: var(--sm); font-weight: 600; }
+.find input { width: 100%; padding: 9px 12px; border: 1px solid #101b4866; border-radius: 8px; background: var(--page); color: var(--text); font: 400 var(--sm)/1.4 Hanken, sans-serif; }
+#found { min-height: 1.5em; padding: 4px 4px 0; font-size: var(--sm); }
+aside nav { flex: 1; padding: 0 12px 28px; overflow-y: auto; scrollbar-width: thin; }
+aside b { display: block; padding: 14px 12px 3px; font-size: var(--sm); }
+aside nav a { display: block; padding: 5px 12px; border-radius: 7px; color: var(--text); font-size: var(--sm); line-height: 1.4; text-decoration: none; }
+aside nav a:hover { background: #ffffff6b; } aside nav a[aria-current] { background: var(--text); color: var(--page); font-weight: 600; }
+@media (prefers-color-scheme: dark) { aside nav a:hover { background: #ffffff1c; } }
+main { min-width: 0; padding: 56px 64px 120px; }
+main > * { max-width: 860px; }
+h1 { font-size: clamp(2.75rem, 5vw, 4.25rem); font-weight: 800; line-height: 1; letter-spacing: -0.045em; }
+h2 { font-size: var(--heading); font-weight: 750; line-height: 1.1; letter-spacing: -0.03em; }
+h2 a { color: inherit; text-decoration: none; } h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+h3 { margin-top: 34px; font-size: var(--body); font-weight: 750; }
+section { padding-top: 64px; }
+section[hidden] { display: none; }
+p, main ul, main ol { max-width: 65ch; margin-top: 14px; }
+main ul, main ol { padding-left: 1.3em; } main li { margin-top: 6px; } li::marker { color: var(--muted); }
+h1 + p { margin-top: 20px; }
+code { font-family: var(--mono); font-size: 0.9em; } p code, li code, td code { padding: 1px 5px; border-radius: 5px; background: var(--wash); overflow-wrap: anywhere; } td:first-child code { white-space: nowrap; }
+.code { position: relative; margin-top: 18px; border-radius: 12px; background: var(--code); color: var(--on-code); }
+.code pre { margin-right: 88px; padding: 18px 0 18px 20px; overflow-x: auto; font: 400 var(--sm)/1.7 var(--mono); }
+.code button { position: absolute; top: 9px; right: 9px; padding: 5px 12px; border: 1px solid #ffffff4d; border-radius: 7px; background: var(--code); color: inherit; font: 600 var(--sm)/1.4 Hanken, sans-serif; cursor: pointer; }
+.code button:hover { background: #ffffff24; } .code :focus-visible { outline-color: var(--amber); }
+.code.out { background: var(--wash); color: var(--text); } .code.out pre { margin-right: 0; padding-right: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scroll { margin-top: 18px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; } th, td { padding: 10px 20px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } th { font-weight: 700; border-bottom: 2px solid var(--text); } tr > :last-child { padding-right: 0; }
+.note { max-width: 65ch; margin-top: 20px; padding: 14px 18px; border-radius: 10px; background: var(--amber); color: #1b1330; } .note a { color: inherit; } .note code { padding: 0; background: none; }
+figure { margin-top: 24px; } figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figcaption { margin-top: 8px; color: var(--muted); font-size: var(--sm); }
+.map { width: 100%; min-width: 620px; } .map text { fill: var(--text); font: 700 16px Hanken, sans-serif; } .map .n { fill: var(--muted); font-weight: 400; }
+.segments { display: inline-flex; margin: 24px 0 0; padding: 3px; border: 1px solid var(--muted); border-radius: 10px; } .segments + figure { margin-top: 14px; }
+.segments label { position: relative; cursor: pointer; } .segments input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .segments span { display: block; padding: 5px 15px; border-radius: 7px; font-size: var(--sm); font-weight: 600; } .segments input:checked + span { background: var(--text); color: var(--page); } .segments input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.check { margin-top: 24px; padding: 22px 24px; border-radius: 14px; background: var(--wash); } .check label { font-weight: 700; }
+.check input { display: block; width: 100%; margin-top: 8px; padding: 10px 14px; border: 2px solid var(--text); border-radius: 9px; background: var(--page); color: var(--text); font: 600 var(--heading)/1.3 var(--mono); } .check.bad input { border-color: var(--red); } .check.bad #says { color: var(--red); }
+.check ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 32px; padding: 0; list-style: none; }
+.mark { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.75; } .mark .solid { fill: currentColor; stroke: none; }
+.menu { display: none; }
+@media (min-width: 901px) { li code { white-space: nowrap; } }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 24%; gap: 20px; align-items: end; }
+footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--sm); }
+@media (max-width: 900px) {
+  .frame { display: block; } html { scroll-padding-top: 76px; }
+  aside { z-index: 5; height: auto; max-height: 100dvh; background: var(--wash); border-bottom: 1px solid var(--line); } .brand { padding: 13px 20px; } .menu { position: absolute; top: 10px; right: 16px; display: block; padding: 7px 16px; border: 1px solid var(--muted); border-radius: 8px; background: var(--page); color: var(--text); font: 600 var(--sm)/1.5 Hanken, sans-serif; }
+  aside:not(.open) .find, aside:not(.open) nav { display: none; }
+  main { padding: 36px 20px 80px; } section { padding-top: 52px; } .check ul { grid-template-columns: 1fr; } .check { padding: 18px 16px; } .check input { font-size: 1.5rem; } .scroll table:has(th:nth-child(3)) { min-width: 600px; } td:first-child code { white-space: normal; } .code:not(.out) pre { margin-right: 0; padding: 48px 20px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { aside, .code button, .check { display: none; } .frame { display: block; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the guide</a>
+<div class="frame">
+<aside id="side">
+  <a class="brand" href="index.html" aria-label="cronthing, home"><svg viewBox="6 4 52 56.5" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 30a26 26 0 0 1 52 0v12a10 10 0 0 1-8 9.8V56a4.5 4.5 0 0 1-9 0V52H23v4a4.5 4.5 0 0 1-9 0V51.8A10 10 0 0 1 6 42ZM47 28a15 15 0 1 0-30 0a15 15 0 1 0 30 0Z"/><path d="M32 19V28.5H39" fill="none" stroke="#b85c00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>cronthing</a>
+  <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
+  <div class="find"><label for="find">Find in this guide</label><input id="find" type="search" placeholder="timeout, secrets, proxy" autocomplete="off"><p id="found" role="status"></p></div>
+  <nav id="nav" aria-label="Contents"></nav>
+</aside>
+<main id="main" tabindex="-1">
+<!-- guide:content -->
+<footer>cronthing is licensed under the GNU Affero General Public License, version 3 only.</footer>
+</main>
+</div>
+<template data-slot="map">
+<div class="scroll"><svg class="map" viewBox="0 0 860 230" role="img" aria-label="Job files, agents and other apps feed the hub. The hub gives work to its own runner and to remote runners, and shows the calendar.">
+<g fill="none" stroke="currentColor" stroke-width="2"><path d="M190 48H270Q300 48 300 78V96M190 115H296M190 182H270Q300 182 300 152V134M470 100H540Q560 100 560 80V68Q560 48 580 48H640M470 115H640M470 130H540Q560 130 560 150V162Q560 182 580 182H640"/></g>
+<rect x="296" y="76" width="176" height="78" rx="14" fill="#ffc46b"/><text x="384" y="111" text-anchor="middle" style="fill:#1b1330">Hub</text><text x="384" y="134" text-anchor="middle" style="fill:#1b1330;font-weight:400">decides when</text>
+<text x="0" y="44">Your job files</text><text class="n" x="0" y="64">cronthing add</text><text x="0" y="111">Agent apps</text><text class="n" x="0" y="131">over MCP, once approved</text><text x="0" y="178">Hermes, Claude Code</text><text class="n" x="0" y="198">desktop, read only</text>
+<text x="652" y="44">Its own runner</text><text class="n" x="652" y="64">label local</text><text x="652" y="111">Remote runners</text><text class="n" x="652" y="131">ask for work over HTTPS</text><text x="652" y="178">The calendar</text><text class="n" x="652" y="198">localhost:4270</text></svg></div>
+</template>
+<template data-slot="schedule">
+<div class="check" id="check"><label for="cron">Try a schedule</label><input id="cron" value="0 7 * * 1-5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="says"><p id="says" role="status"></p><ul id="next" aria-label="Next runs in your time zone"></ul></div>
+</template>
+<script>
+const $ = (id) => document.getElementById(id)
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const pad = (n) => String(n).padStart(2, '0')
+function parseField(text, label, min, max, names = []) {
+  const fail = (reason) => { throw new Error(`${label}: ${reason}`) }
+  const value = (token) => {
+    const named = names.indexOf(token.toLowerCase())
+    if (named >= 0) return named + min
+    const number = /^\d+$/.test(token) ? Number(token) : fail(`"${token}" is not a value`)
+    return number >= min && number <= max ? number : fail(`${token} is outside ${min} to ${max}`)
+  }
+  const values = new Set()
+  for (const item of text.split(',')) {
+    const match = /^(?:\*|([^-/*]+)(?:-([^-/*]+))?)(?:\/([1-9]\d*))?$/.exec(item)
+    if (!match) fail(`"${item}" is not valid`)
+    const [, from, to, step] = match
+    if (from !== undefined && to === undefined && step !== undefined) fail(`"${item}" has a step without a range`)
+    const first = from === undefined ? min : value(from), last = from === undefined ? max : to === undefined ? first : value(to)
+    if (last < first) fail(`"${item}" runs backwards`)
+    for (let v = first; v <= last; v += Number(step ?? 1)) values.add(v)
+  }
+  return { values: [...values].sort((a, b) => a - b), star: text.startsWith('*'), any: text === '*' }
+}
+function parseCron(text) {
+  const f = text.trim().split(/\s+/).filter(Boolean)
+  if (f.length !== 5) throw new Error(`A schedule needs five fields, this has ${f.length}.`)
+  const week = parseField(f[4], 'day of week', 0, 7, WEEKDAYS)
+  return { minute: parseField(f[0], 'minute', 0, 59), hour: parseField(f[1], 'hour', 0, 23), date: parseField(f[2], 'day of month', 1, 31), month: parseField(f[3], 'month', 1, 12, MONTHS), day: { ...week, values: [...new Set(week.values.map((v) => v % 7))] } }
+}
+function onDay(cron, d) {
+  if (!cron.month.values.includes(d.getMonth() + 1)) return false
+  const a = cron.date.values.includes(d.getDate()), b = cron.day.values.includes(d.getDay())
+  return cron.date.star || cron.day.star ? a && b : a || b
+}
+function next(cron, now, many) {
+  const found = []
+  for (let i = 0; i < 1500 && found.length < many; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)
+    if (!onDay(cron, d)) continue
+    for (const h of cron.hour.values) for (const m of cron.minute.values) {
+      const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m)
+      if (at > now && found.length < many) found.push(at)
+    }
+  }
+  return found
+}
+const list = (words) => (words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1))
+const evenly = (v) => (v.length > 2 && v.every((x, i) => !i || x - v[i - 1] === v[1] - v[0]) ? v[1] - v[0] : 0)
+function say({ minute, hour, date, month, day }) {
+  let when
+  const every = evenly(minute.values)
+  if (hour.any && minute.any) when = 'Every minute'
+  else if (hour.any && minute.values.length === 1) when = `Every hour at minute ${pad(minute.values[0])}`
+  else if (minute.values.length === 1 && hour.values.length <= 6) when = 'At ' + list(hour.values.map((h) => `${pad(h)}:${pad(minute.values[0])}`))
+  else {
+    when = minute.any ? 'Every minute' : every && minute.values[0] === 0 && 60 % every === 0 && minute.values.length === 60 / every ? `Every ${every} minutes` : minute.values.length > 6 ? `${minute.values.length} times an hour` : `At minute ${list(minute.values.map(pad))}`
+    if (!hour.any) when += hour.values.length > 1 && hour.values.at(-1) - hour.values[0] === hour.values.length - 1 ? `, between ${pad(hour.values[0])}:00 and ${pad(hour.values.at(-1))}:59` : hour.values.length > 6 ? `, in ${hour.values.length} hours of the day` : `, in the hours ${list(hour.values.map(pad))}`
+  }
+  const days = [...day.values].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+  const inRow = days.length > 2 && ((days.at(-1) + 6) % 7) - ((days[0] + 6) % 7) === days.length - 1
+  const week = day.any || days.length === 7 ? '' : inRow ? `${DAY_NAMES[days[0]]} to ${DAY_NAMES[days.at(-1)]}` : 'on ' + list(days.map((d) => DAY_NAMES[d]))
+  const dates = date.any ? '' : date.values.length > 6 ? `on ${date.values.length} days of the month` : `on day ${list(date.values)} of the month`
+  const joined = week && dates ? (date.star || day.star ? `${dates}, if it is also ${week.replace(/^on /, '')}` : `${dates}, and ${week.startsWith('on') ? week : 'from ' + week}`) : week || dates || (hour.any ? '' : 'every day')
+  return `${when}${joined ? ', ' + joined : ''}${month.any ? '' : ', in ' + list(month.values.map((m) => MONTH_NAMES[m - 1]))}.`
+}
+const cron = $('cron')
+const when = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+function checkCron() {
+  try {
+    const parsed = parseCron(cron.value), soon = next(parsed, new Date(), 6)
+    $('check').classList.remove('bad')
+    $('says').textContent = say(parsed) + (soon.length ? ' Next, in your time zone:' : ' This does not come up in the next four years.')
+    $('next').innerHTML = soon.map((d) => `<li>${when.format(d)}</li>`).join('')
+  } catch (error) {
+    $('check').classList.add('bad')
+    $('says').textContent = error.message[0].toUpperCase() + error.message.slice(1)
+    $('next').innerHTML = ''
+  }
+}
+cron.addEventListener('input', checkCron)
+checkCron()
+
+for (const pre of document.querySelectorAll('main pre')) {
+  const box = document.createElement('div')
+  box.className = 'code' + ('out' in pre.dataset ? ' out' : '')
+  pre.replaceWith(box)
+  pre.tabIndex = 0
+  box.append(pre)
+  if ('zone' in pre.dataset) pre.textContent = pre.textContent.replace('Europe/Berlin', Intl.DateTimeFormat().resolvedOptions().timeZone)
+  if ('out' in pre.dataset) continue
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = 'Copy'
+  button.onclick = async () => {
+    await navigator.clipboard.writeText(pre.textContent + '\n')
+    button.textContent = 'Copied'
+    setTimeout(() => { button.textContent = 'Copy' }, 1600)
+  }
+  box.append(button)
+}
+
+const layouts = [...$('read-the-calendar').querySelectorAll('figure:has(figcaption)')]
+const shots = layouts.map((figure) => ({ src: figure.querySelector('img').getAttribute('src'), alt: figure.querySelector('img').alt, says: figure.querySelector('figcaption').textContent }))
+const picture = layouts[0].querySelector('img'), says = layouts[0].querySelector('figcaption')
+const segments = document.createElement('fieldset')
+segments.className = 'segments'
+segments.setAttribute('aria-label', 'Calendar layout')
+segments.innerHTML = shots.map((shot, i) => `<label><input type="radio" name="l" value="${i}"${i ? '' : ' checked'}><span>${shot.says.split(':')[0]}</span></label>`).join('')
+layouts[0].before(segments)
+for (const figure of layouts.slice(1)) figure.remove()
+says.setAttribute('role', 'status')
+segments.addEventListener('change', (e) => {
+  const shot = shots[e.target.value]
+  picture.src = shot.src
+  picture.alt = shot.alt
+  says.textContent = shot.says
+})
+const MARKS = {
+  Scheduled: '', Pending: '<path d="M6 1.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5"/>',
+  Running: '<path d="M6 1.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5"/><path class="solid" d="M6 1.75a4.25 4.25 0 0 1 0 8.5z"/>', Ok: '<path d="M2 6.5l3 3l5-7"/>',
+  Failed: '<path d="M2.5 2.5l7 7m0-7l-7 7"/>', Skipped: '<path d="M1.75 2.5l3.5 3.5l-3.5 3.5m5-7l3.5 3.5l-3.5 3.5"/>',
+  'No record': '<path d="M3.75 4.25a2.25 2.25 0 1 1 3.4 1.95c-.75.45-1.15.8-1.15 1.55"/><path class="solid" d="M5.1 9.9a.9.9 0 1 0 1.8 0a.9.9 0 1 0-1.8 0"/>',
+}
+for (const row of $('what-the-marks-mean').nextElementSibling.querySelectorAll('tbody tr')) {
+  const state = row.cells[0]
+  state.style.whiteSpace = 'nowrap'
+  state.insertAdjacentHTML('afterbegin', `<svg class="mark" viewBox="0 0 12 12" aria-hidden="true">${MARKS[state.textContent]}</svg>`)
+}
+
+const sections = [...document.querySelectorAll('main section')], nav = $('nav')
+let group
+for (const section of sections) {
+  const h2 = section.querySelector('h2'), title = h2.textContent
+  if (section.dataset.group !== group) {
+    group = section.dataset.group
+    const head = document.createElement('b')
+    head.textContent = group
+    nav.append(head)
+  }
+  const link = document.createElement('a')
+  link.href = '#' + section.id
+  link.textContent = title
+  nav.append(link)
+  section.link = link
+  h2.innerHTML = `<a href="#${section.id}">${title}</a>`
+}
+const menu = (open) => { $('side').classList.toggle('open', open); $('menu').setAttribute('aria-expanded', open) }
+$('menu').onclick = () => menu(!$('side').classList.contains('open'))
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false) })
+$('find').addEventListener('input', ({ target }) => {
+  const words = target.value.toLowerCase().split(/\s+/).filter(Boolean)
+  const hits = sections.filter((section) => {
+    const hit = words.every((word) => section.textContent.toLowerCase().includes(word))
+    section.link.hidden = !hit
+    section.link.style.display = hit ? '' : 'none'
+    return hit
+  })
+  for (const head of nav.querySelectorAll('b')) {
+    let next = head.nextElementSibling, any = false
+    while (next && next.tagName === 'A') { any ||= !next.hidden; next = next.nextElementSibling }
+    head.style.display = any ? '' : 'none'
+  }
+  $('found').textContent = words.length ? `${hits.length || 'No'} ${hits.length === 1 ? 'section' : 'sections'}` : ''
+})
+$('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') nav.querySelector('a:not([hidden])')?.click() })
+let current
+function spy() {
+  const at = innerHeight * 0.3, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+  const now = end ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= at) ?? sections[0]
+  if (now === current) return
+  current?.link.removeAttribute('aria-current')
+  current = now
+  now.link.setAttribute('aria-current', 'true')
+  const top = now.link.offsetTop - nav.offsetTop
+  if (top < nav.scrollTop || top > nav.scrollTop + nav.clientHeight - 60) nav.scrollTop = top - nav.clientHeight / 2
+}
+addEventListener('scroll', spy, { passive: true })
+spy()
+</script>
+</body>
+</html>

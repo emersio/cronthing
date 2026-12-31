@@ -58,7 +58,7 @@ table { width: 100%; border-collapse: collapse; } th, td { padding: 10px 20px 10
 .note { max-width: 65ch; margin-top: 20px; padding: 14px 18px; border-radius: 10px; background: var(--amber); color: #1b1330; } .note a { color: inherit; } .note code { padding: 0; background: none; }
 figure { margin-top: 24px; } figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; } figcaption { margin-top: 8px; color: var(--muted); font-size: var(--sm); }
 .map { width: 100%; min-width: 620px; } .map text { fill: var(--text); font: 700 16px Hanken, sans-serif; } .map .n { fill: var(--muted); font-weight: 400; }
-.segments { display: inline-flex; margin: 24px 0 0; padding: 3px; border: 1px solid var(--muted); border-radius: 10px; }
+.segments { display: inline-flex; margin: 24px 0 0; padding: 3px; border: 1px solid var(--muted); border-radius: 10px; } .segments + figure { margin-top: 14px; }
 .segments label { position: relative; cursor: pointer; } .segments input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; } .segments span { display: block; padding: 5px 15px; border-radius: 7px; font-size: var(--sm); font-weight: 600; } .segments input:checked + span { background: var(--text); color: var(--page); } .segments input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .check { margin-top: 24px; padding: 22px 24px; border-radius: 14px; background: var(--wash); } .check label { font-weight: 700; }
 .check input { display: block; width: 100%; margin-top: 8px; padding: 10px 14px; border: 2px solid var(--text); border-radius: 9px; background: var(--page); color: var(--text); font: 600 var(--heading)/1.3 var(--mono); } .check.bad input { border-color: var(--red); } .check.bad #says { color: var(--red); }
@@ -90,9 +90,8 @@ footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line);
 <main id="main" tabindex="-1">
 <h1>How to use cronthing</h1>
 <p>cronthing runs jobs at set times on your own machines, with Claude Code, Codex or a shell command, and shows every planned time and every run on a calendar. The first five sections take you from nothing to a running job. The rest you can read when you need it.</p>
-
-<section id="overview" data-group="Start"><h2>How it fits together</h2>
-<p>There are two parts. The <b>hub</b> keeps the schedule, the history and the calendar page. A <b>runner</b> executes jobs on a machine. The hub starts with a runner of its own, so one computer is enough. You can add runners on other computers later.</p>
+<section id="how-it-fits-together" data-group="Start"><h2>How it fits together</h2>
+<p>There are two parts. The <strong>hub</strong> keeps the schedule, the history and the calendar page. A <strong>runner</strong> executes jobs on a machine. The hub starts with a runner of its own, so one computer is enough. You can add runners on other computers later.</p>
 <div class="scroll"><svg class="map" viewBox="0 0 860 230" role="img" aria-label="Job files, agents and other apps feed the hub. The hub gives work to its own runner and to remote runners, and shows the calendar.">
 <g fill="none" stroke="currentColor" stroke-width="2"><path d="M190 48H270Q300 48 300 78V96M190 115H296M190 182H270Q300 182 300 152V134M470 100H540Q560 100 560 80V68Q560 48 580 48H640M470 115H640M470 130H540Q560 130 560 150V162Q560 182 580 182H640"/></g>
 <rect x="296" y="76" width="176" height="78" rx="14" fill="#ffc46b"/><text x="384" y="111" text-anchor="middle" style="fill:#1b1330">Hub</text><text x="384" y="134" text-anchor="middle" style="fill:#1b1330;font-weight:400">decides when</text>
@@ -101,17 +100,17 @@ footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line);
 <p>The hub keeps its database and logs in <code>~/.cronthing</code>. cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.</p>
 </section>
 
-<section id="install" data-group="Start"><h2>Install cronthing</h2>
+<section id="install-cronthing" data-group="Start"><h2>Install cronthing</h2>
 <p>On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:</p>
 <pre class="wrap">curl -fsSL https://github.com/emersio/cronthing/releases/latest/download/install.sh | sh</pre>
 <p>This puts one file, <code>cronthing</code>, in <code>~/.local/bin</code>. It needs neither Node nor <code>sudo</code>. If that folder is not first on your <code>PATH</code>, the installer says so and leaves your shell files alone. To install somewhere else, set <code>CRONTHING_INSTALL_DIR</code>. cronthing does not run on Windows itself, or on Alpine and other musl systems. There is no build for Intel Macs.</p>
 <p>To run agent jobs, <code>claude</code> or <code>codex</code> must be installed and signed in on the machine that runs them.</p>
-<h3>Update</h3>
+<h3 id="update">Update</h3>
 <pre>cronthing update</pre>
 <p>Then restart <code>cronthing serve</code> and your remote runners. cronthing never looks for updates by itself.</p>
 </section>
 
-<section id="first-job" data-group="Start"><h2>Run your first job</h2>
+<section id="run-your-first-job" data-group="Start"><h2>Run your first job</h2>
 <p>Save this as <code>hello.yaml</code>:</p>
 <pre data-zone>id: hello
 name: Say hello
@@ -133,13 +132,13 @@ hello from Linux</pre>
 <p>If it still says pending, repeat the second command. Times in the log are in UTC.</p>
 </section>
 
-<section id="open-calendar" data-group="Start"><h2>Open the calendar</h2>
+<section id="open-the-calendar" data-group="Start"><h2>Open the calendar</h2>
 <p>While the hub is running, print a sign-in link and open it in a browser on the same computer:</p>
 <pre>cronthing owner link</pre>
-<p>The link works once and for 10 minutes. After that the browser stays signed in for 12 hours, and the calendar is at <code>http://localhost:4270</code>. To sign in without the command, <a href="#sign-in">set a password or a passkey</a>.</p>
+<p>The link works once and for 10 minutes. After that the browser stays signed in for 12 hours, and the calendar is at <code>http://localhost:4270</code>. To sign in without the command, <a href="#set-a-password-or-passkey">set a password or a passkey</a>.</p>
 </section>
 
-<section id="keep-running" data-group="Start"><h2>Keep the hub running</h2>
+<section id="keep-the-hub-running" data-group="Start"><h2>Keep the hub running</h2>
 <p>Jobs run only while <code>cronthing serve</code> is running. Closing its terminal stops the hub and the runs it is executing, even under <code>nohup</code>. Use the service manager of your system, on a computer that stays awake.</p>
 <p>On Linux, and on WSL with systemd, save this as <code>~/.config/systemd/user/cronthing.service</code>:</p>
 <pre>[Unit]
@@ -158,7 +157,7 @@ loginctl enable-linger</pre>
 <p class="note">Restart the hub after you install or remove <code>claude</code> or <code>codex</code>. A runner looks for them only when it starts. A restart ends the runs that are active.</p>
 </section>
 
-<section id="agent-job" data-group="Jobs"><h2>Give an agent a job</h2>
+<section id="give-an-agent-a-job" data-group="Jobs"><h2>Give an agent a job</h2>
 <pre data-zone>id: inbox-summary
 name: Inbox summary
 schedule: 0 7 * * 1-5
@@ -170,36 +169,95 @@ run:
   cwd: ~/notes
   timeout: 10m</pre>
 <p>To use Codex, change <code>adapter</code> to <code>codex</code>. Three things decide whether an agent job works:</p>
-<ul><li><b>The prompt stands on its own.</b> Nobody is there to answer a question. Name the files, say what the result should look like, and say what to do when there is nothing to report.</li><li><b>It starts in the right folder.</b> Without <code>cwd</code> each attempt starts in a new, empty directory. The folder must exist on the machine that runs the job.</li><li><b>It has the access it needs.</b> Agents can only read unless you <a href="#access">allow more</a>.</li></ul>
+<ul>
+<li><strong>The prompt stands on its own.</strong> Nobody is there to answer a question. Name the files, say what the result should look like, and say what to do when there is nothing to report.</li>
+<li><strong>It starts in the right folder.</strong> Without <code>cwd</code> each attempt starts in a new, empty directory. The folder must exist on the machine that runs the job.</li>
+<li><strong>It has the access it needs.</strong> Agents can only read unless you <a href="#decide-what-an-agent-may-do">allow more</a>.</li>
+</ul>
 <p>Try it before you wait for the morning: <code>cronthing run inbox-summary</code>.</p>
 </section>
 
-<section id="schedule" data-group="Jobs"><h2>Write a schedule</h2>
-<p>A schedule has five fields: minute, hour, day of month, month and day of week. It is read in the job's <code>timezone</code>, which is <code>UTC</code> when you leave it out.</p>
+<section id="write-a-schedule" data-group="Jobs"><h2>Write a schedule</h2>
+<p>A schedule has five fields: minute, hour, day of month, month and day of week. It is read in the job&#39;s <code>timezone</code>, which is <code>UTC</code> when you leave it out.</p>
 <div class="check" id="check"><label for="cron">Try a schedule</label><input id="cron" value="0 7 * * 1-5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="says"><p id="says" role="status"></p><ul id="next" aria-label="Next runs in your time zone"></ul></div>
-<div class="scroll"><table><thead><tr><th>Schedule</th><th>Runs</th></tr></thead><tbody>
-<tr><td><code>*/15 * * * *</code></td><td>Every 15 minutes</td></tr><tr><td><code>0 */6 * * *</code></td><td>At midnight, six, noon and six</td></tr><tr><td><code>30 2 * * *</code></td><td>Every day at 02:30</td></tr><tr><td><code>0 9 * * mon,thu</code></td><td>Mondays and Thursdays at 09:00</td></tr><tr><td><code>0 8 1 * *</code></td><td>On the first of each month at 08:00</td></tr></tbody></table></div>
-<ul><li>Months and weekdays can be names such as <code>jan</code> or <code>mon</code>. Sunday is <code>0</code> or <code>7</code>.</li><li>A step needs a range or a star: <code>0-30/10</code> and <code>*/10</code> work, <code>5/10</code> does not.</li><li>When both the day of month and the day of week are set, the job runs on days that match either.</li><li>In YAML, put quotes around a schedule that starts with a star: <code>"*/15 * * * *"</code>.</li></ul>
-<h3>Clock changes</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Schedule</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>*/15 * * * *</code></td>
+<td>Every 15 minutes</td>
+</tr>
+<tr>
+<td><code>0 */6 * * *</code></td>
+<td>At midnight, six, noon and six</td>
+</tr>
+<tr>
+<td><code>30 2 * * *</code></td>
+<td>Every day at 02:30</td>
+</tr>
+<tr>
+<td><code>0 9 * * mon,thu</code></td>
+<td>Mondays and Thursdays at 09:00</td>
+</tr>
+<tr>
+<td><code>0 8 1 * *</code></td>
+<td>On the first of each month at 08:00</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Months and weekdays can be names such as <code>jan</code> or <code>mon</code>. Sunday is <code>0</code> or <code>7</code>.</li>
+<li>A step needs a range or a star: <code>0-30/10</code> and <code>*/10</code> work, <code>5/10</code> does not.</li>
+<li>When both the day of month and the day of week are set, the job runs on days that match either.</li>
+<li>In YAML, put quotes around a schedule that starts with a star: <code>&quot;*/15 * * * *&quot;</code>.</li>
+</ul>
+<h3 id="clock-changes">Clock changes</h3>
 <p>When a clock change skips a time with a fixed hour, the job runs later by the length of the gap. When the change repeats that time, the job runs once.</p>
 </section>
 
-<section id="access" data-group="Jobs"><h2>Decide what an agent may do</h2>
+<section id="decide-what-an-agent-may-do" data-group="Jobs"><h2>Decide what an agent may do</h2>
 <p>Set <code>access</code> in the <code>run</code> block. A shell job is always <code>full</code>.</p>
-<div class="scroll"><table><thead><tr><th>Access</th><th>The agent can</th><th>Your agent configuration</th></tr></thead><tbody>
-<tr><td><code>read-only</code></td><td>Read. This is the default.</td><td>Ignored, including the model you chose there</td></tr>
-<tr><td><code>workspace</code></td><td>Also change files in the job's directory</td><td>Used</td></tr><tr><td><code>full</code></td><td>Do anything you can do</td><td>Used</td></tr></tbody></table></div>
-<h3>Read-only differs between agents</h3>
-<ul><li><b>Claude Code</b> can read files in the job's directory. It gets no web access and no commands. This needs Claude Code 2.1.316 or later.</li><li><b>Codex</b> can read any file you can read, including <code>secrets.env</code>, and what it prints lands in the log. It keeps cached web search. It cannot write, and its commands cannot reach the network.</li></ul>
-<p>A read-only Codex job also ignores the setting that keeps its sign-in in the system keyring. If you use the keyring, set <code>cli_auth_credentials_store = "file"</code> in <code>~/.codex/config.toml</code> and run <code>codex login</code> again.</p>
-<p class="note">Use <code>workspace</code> and <code>full</code> only on projects you trust. Claude Code then runs the project's hooks and MCP servers even in a folder you never marked as trusted, and Codex may mark the repository as trusted.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Access</th>
+<th>The agent can</th>
+<th>Your agent configuration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>read-only</code></td>
+<td>Read. This is the default.</td>
+<td>Ignored, including the model you chose there</td>
+</tr>
+<tr>
+<td><code>workspace</code></td>
+<td>Also change files in the job&#39;s directory</td>
+<td>Used</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>Do anything you can do</td>
+<td>Used</td>
+</tr>
+</tbody></table></div>
+<h3 id="read-only-differs-between-agents">Read-only differs between agents</h3>
+<ul>
+<li><strong>Claude Code</strong> can read files in the job&#39;s directory. It gets no web access and no commands. This needs Claude Code 2.1.316 or later.</li>
+<li><strong>Codex</strong> can read any file you can read, including <code>secrets.env</code>, and what it prints lands in the log. It keeps cached web search. It cannot write, and its commands cannot reach the network.</li>
+</ul>
+<p>A read-only Codex job also ignores the setting that keeps its sign-in in the system keyring. If you use the keyring, set <code>cli_auth_credentials_store = &quot;file&quot;</code> in <code>~/.codex/config.toml</code> and run <code>codex login</code> again.</p>
+<p class="note">Use <code>workspace</code> and <code>full</code> only on projects you trust. Claude Code then runs the project&#39;s hooks and MCP servers even in a folder you never marked as trusted, and Codex may mark the repository as trusted.</p>
 </section>
 
-<section id="secrets" data-group="Jobs"><h2>Give a job a secret</h2>
-<p>A job file holds only the names of secrets. The values stay on the machine that runs the job, in a file that only you can read. For the hub's own runner:</p>
+<section id="give-a-job-a-secret" data-group="Jobs"><h2>Give a job a secret</h2>
+<p>A job file holds only the names of secrets. The values stay on the machine that runs the job, in a file that only you can read. For the hub&#39;s own runner:</p>
 <pre>touch ~/.cronthing/secrets.env
 chmod 600 ~/.cronthing/secrets.env</pre>
-<p>On a remote runner's machine the folder is <code>~/.cronthing-runner</code>. Create it first with <code>mkdir -m 700 ~/.cronthing-runner</code>. Put one value on each line:</p>
+<p>On a remote runner&#39;s machine the folder is <code>~/.cronthing-runner</code>. Create it first with <code>mkdir -m 700 ~/.cronthing-runner</code>. Put one value on each line:</p>
 <pre>REPORT_TOKEN="abc#123"
 REPORT_URL=https://reports.example.com/upload</pre>
 <p>Names use capital letters, digits and <code>_</code>. They cannot start with a digit or with <code>CRONTHING_</code>. Put quotes around a value that contains <code>#</code> or has spaces at its ends. Then list the names in the job, which gets them as environment variables:</p>
@@ -215,53 +273,118 @@ run:
 <p class="note">Output goes to the hub as it is. A job that prints a secret puts it in the log.</p>
 </section>
 
-<section id="failure" data-group="Jobs"><h2>Plan for failures and downtime</h2>
-<h3>Timeout</h3><p>A run is killed when <code>timeout</code> is over, together with the processes it started. The default is <code>15m</code> and the most is <code>6h</code>.</p>
-<h3>Retries</h3><p><code>maxAttempts</code> counts all attempts, from 1 to 10. A failure, a timeout and a lost runner each use one. A runner can finish the work and lose the hub before it reports, so the work may be done twice. Allow retries only for a job that may repeat its effects.</p>
-<h3>Missed times</h3><p>When the hub was down or its computer asleep for more than 60 seconds, <code>catchup</code> decides about the times it missed:</p>
-<div class="scroll"><table><thead><tr><th>Setting</th><th>What runs</th></tr></thead><tbody><tr><td><code>skip</code></td><td>Nothing. This is the default.</td></tr><tr><td><code>once</code></td><td>The latest missed time</td></tr><tr><td><code>all</code></td><td>Each missed time, up to the latest 100</td></tr></tbody></table></div>
+<section id="plan-for-failures-and-downtime" data-group="Jobs"><h2>Plan for failures and downtime</h2>
+<h3 id="timeout">Timeout</h3>
+<p>A run is killed when <code>timeout</code> is over, together with the processes it started. The default is <code>15m</code> and the most is <code>6h</code>.</p>
+<h3 id="retries">Retries</h3>
+<p><code>maxAttempts</code> counts all attempts, from 1 to 10. A failure, a timeout and a lost runner each use one. A runner can finish the work and lose the hub before it reports, so the work may be done twice. Allow retries only for a job that may repeat its effects.</p>
+<h3 id="missed-times">Missed times</h3>
+<p>When the hub was down or its computer asleep for more than 60 seconds, <code>catchup</code> decides about the times it missed:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What runs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>skip</code></td>
+<td>Nothing. This is the default.</td>
+</tr>
+<tr>
+<td><code>once</code></td>
+<td>The latest missed time</td>
+</tr>
+<tr>
+<td><code>all</code></td>
+<td>Each missed time, up to the latest 100</td>
+</tr>
+</tbody></table></div>
 <p>Every missed time that does not run is recorded as skipped.</p>
-<h3>Overlap</h3><p>Runs of one job never overlap. A due time waits while the previous run is active, and is skipped if it still waits when the next one is due.</p>
+<h3 id="overlap">Overlap</h3>
+<p>Runs of one job never overlap. A due time waits while the previous run is active, and is skipped if it still waits when the next one is due.</p>
 </section>
 
-<section id="change-job" data-group="Jobs"><h2>Change, pause or stop a job</h2>
+<section id="change-pause-or-stop-a-job" data-group="Jobs"><h2>Change, pause or stop a job</h2>
 <p>Edit the file and add it again. A file with an <code>id</code> that exists replaces the whole job, so keep your job files.</p>
 <p>To pause a job, set <code>enabled: false</code> and add it. Its waiting runs are discarded and do not come back, an active run finishes, and <code>cronthing run</code> still works. Set it back to <code>true</code> to resume. There is no command that deletes a job, and cronthing never deletes history or logs.</p>
 </section>
 
-<section id="read-calendar" data-group="The calendar"><h2>Read the calendar</h2>
+<section id="read-the-calendar" data-group="The calendar"><h2>Read the calendar</h2>
 <p>The calendar has three layouts, and the browser remembers the one you pick. The screenshots show example jobs.</p>
-<fieldset class="segments" id="layouts" aria-label="Calendar layout" style="border-style:solid"><label><input type="radio" name="l" value="grid" checked><span>Grid</span></label><label><input type="radio" name="l" value="timetable"><span>Timetable</span></label><label><input type="radio" name="l" value="ledger"><span>Ledger</span></label></fieldset>
-<figure style="margin-top:14px"><img id="layout" src="images/calendar-grid.webp" width="2160" height="1350" alt="The calendar in the grid layout"><figcaption id="layout-says" role="status"></figcaption></figure>
-<p>Above the calendar, click an app's name to highlight its jobs, or its colour to change it on all your devices. A count of failures in the week shown appears beside the date. Your browser can install the page as an app, which works while the hub is up.</p>
-<p>The page follows your light or dark setting, and shows one day at a time on a phone.</p><figure><div class="pair"><img src="images/calendar-dark.webp" width="2160" height="1350" alt="The calendar in dark mode"><img src="images/calendar-phone.webp" width="780" height="1560" alt="The calendar on a phone, showing one day"></div></figure><h3>What the marks mean</h3><div class="scroll"><table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody id="states"></tbody></table></div>
+<figure><img src="images/calendar-grid.webp" width="2160" height="1350" alt="The calendar in the grid layout" loading="lazy"><figcaption>Grid: the week by the hour. The dark line is now.</figcaption></figure>
+<figure><img src="images/calendar-timetable.webp" width="2160" height="1350" alt="The calendar in the timetable layout" loading="lazy"><figcaption>Timetable: one row for each hour in which something runs.</figcaption></figure>
+<figure><img src="images/calendar-ledger.webp" width="2160" height="1350" alt="The calendar in the ledger layout" loading="lazy"><figcaption>Ledger: what ran on the left, what is still to come on the right.</figcaption></figure>
+<p>Above the calendar, click an app&#39;s name to highlight its jobs, or its colour to change it on all your devices. A count of failures in the week shown appears beside the date. Your browser can install the page as an app, which works while the hub is up.</p>
+<p>The page follows your light or dark setting, and shows one day at a time on a phone.</p>
+<figure><div class="pair"><img src="images/calendar-dark.webp" width="2160" height="1350" alt="The calendar in dark mode" loading="lazy"><img src="images/calendar-phone.webp" width="780" height="1560" alt="The calendar on a phone, showing one day" loading="lazy"></div></figure>
+<h3 id="what-the-marks-mean">What the marks mean</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scheduled</td>
+<td>Still to come</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>Due, and waiting for a runner</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>A runner is working on it</td>
+</tr>
+<tr>
+<td>Ok</td>
+<td>It ended well</td>
+</tr>
+<tr>
+<td>Failed</td>
+<td>All attempts are used up. Open it for the reason</td>
+</tr>
+<tr>
+<td>Skipped</td>
+<td>It did not run, for example because the hub was down</td>
+</tr>
+<tr>
+<td>No record</td>
+<td>The time has passed and nothing was reported. For a job another app runs, that does not mean it failed</td>
+</tr>
+</tbody></table></div>
 </section>
 
-<section id="read-run" data-group="The calendar"><h2>Look into a run</h2>
-<p>Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job's recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code.</p>
-<figure><img src="images/run-failed.webp" width="2160" height="1350" alt="A failed run opened from the calendar, with its reason and its log"><figcaption>A failed run. The log says what to do: sign Codex in on that machine.</figcaption></figure>
+<section id="look-into-a-run" data-group="The calendar"><h2>Look into a run</h2>
+<p>Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job&#39;s recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code.</p>
+<figure><img src="images/run-failed.webp" width="2160" height="1350" alt="A failed run opened from the calendar, with its reason and its log" loading="lazy"><figcaption>A failed run. The log says what to do: sign Codex in on that machine.</figcaption></figure>
 <p>In the terminal, <code>cronthing logs &lt;job-id&gt;</code> prints the log of the latest run. Add <code>--occurrence &lt;time&gt;</code> for an earlier one. For a run that waits, it says why.</p>
 </section>
 
-<section id="calendar-apps" data-group="The calendar"><h2>See jobs in your calendar app</h2>
-<p>A calendar app on the hub's computer can subscribe to this address. It needs no sign-in, so every user of that computer can read job names, ids and times there:</p>
+<section id="see-jobs-in-your-calendar-app" data-group="The calendar"><h2>See jobs in your calendar app</h2>
+<p>A calendar app on the hub&#39;s computer can subscribe to this address. It needs no sign-in, so every user of that computer can read job names, ids and times there:</p>
 <pre>http://127.0.0.1:4270/calendar.ics</pre>
-<p>An online calendar service needs a <a href="#proxy">public address</a> and a private link:</p>
+<p>An online calendar service needs a <a href="#reach-the-hub-from-outside">public address</a> and a private link:</p>
 <pre>cronthing feed link https://cron.example.com</pre>
 <p>The link is printed once. Whoever has it sees job names, ids and times, and nothing else. <code>cronthing feed revoke</code> turns it off. Services check on their own schedule and may take a day or more to show a change.</p>
 </section>
 
-<section id="runners" data-group="More machines"><h2>Run jobs on another machine</h2>
-<p>A remote runner connects to the hub over HTTPS and asks for work. It needs no open port of its own, but the hub needs a <a href="#proxy">public address</a>.</p>
-<p>On the hub, create a token:</p><pre>cronthing runner pair laptop --labels laptop</pre>
-<p>On the other machine, install cronthing, paste the <code>export CRONTHING_RUNNER_TOKEN=…</code> line that was printed, and start the runner:</p><pre>cronthing runner --hub https://cron.example.com</pre>
-<p>A job with this line in its <code>run</code> block now runs there:</p><pre>  labels: [laptop]</pre>
-<p>A runner must have all labels of a job to get it. Without labels, any runner with the right agent may take it. The hub's own runner has the label <code>local</code>. A runner executes two runs at a time, unless you set <code>--concurrency</code>.</p>
+<section id="run-jobs-on-another-machine" data-group="More machines"><h2>Run jobs on another machine</h2>
+<p>A remote runner connects to the hub over HTTPS and asks for work. It needs no open port of its own, but the hub needs a <a href="#reach-the-hub-from-outside">public address</a>.</p>
+<p>On the hub, create a token:</p>
+<pre>cronthing runner pair laptop --labels laptop</pre>
+<p>On the other machine, install cronthing, paste the <code>export CRONTHING_RUNNER_TOKEN=…</code> line that was printed, and start the runner:</p>
+<pre>cronthing runner --hub https://cron.example.com</pre>
+<p>A job with this line in its <code>run</code> block now runs there:</p>
+<pre>  labels: [laptop]</pre>
+<p>A runner must have all labels of a job to get it. Without labels, any runner with the right agent may take it. The hub&#39;s own runner has the label <code>local</code>. A runner executes two runs at a time, unless you set <code>--concurrency</code>.</p>
 <p>See all runners with <code>cronthing runners</code>, and disconnect one for good with <code>cronthing runner revoke &lt;id&gt;</code>.</p>
 <p class="note">Labels route work, they do not protect it. A paired runner can claim any label and so receive the prompt of any job. Pair only machines you trust.</p>
 </section>
 
-<section id="proxy" data-group="More machines"><h2>Reach the hub from outside</h2>
+<section id="reach-the-hub-from-outside" data-group="More machines"><h2>Reach the hub from outside</h2>
 <p>The hub speaks plain HTTP on its own computer only. Put a reverse proxy with a certificate in front of it, and forward only these paths. With <a href="https://caddyserver.com">Caddy</a>, which gets the certificate itself:</p>
 <pre>cron.example.com {
 	@cronthing path /runner/* /feed/* /mcp /.well-known/* / /api/* /login /consent /owner/setup /manifest.webmanifest /icon-*.png
@@ -274,41 +397,92 @@ run:
 }</pre>
 <p>For remote runners and the calendar link alone, <code>/runner/*</code> and <code>/feed/*</code> are enough. To sign in and to connect agent apps from outside, forward the rest too and tell the hub its address:</p>
 <pre>cronthing serve --public-url https://cron.example.com</pre>
-<ul><li>The address starts with <code>https://</code> and has no path.</li><li>The proxy must set <code>X-Forwarded-For</code> to the client's address, as Caddy does. Sign-in attempts are limited per address.</li><li>Only the proxy may reach the hub's port.</li><li>Do not forward everything. That could publish <code>/calendar.ics</code> with all job names and times.</li></ul>
+<ul>
+<li>The address starts with <code>https://</code> and has no path.</li>
+<li>The proxy must set <code>X-Forwarded-For</code> to the client&#39;s address, as Caddy does. Sign-in attempts are limited per address.</li>
+<li>Only the proxy may reach the hub&#39;s port.</li>
+<li>Do not forward everything. That could publish <code>/calendar.ics</code> with all job names and times.</li>
+</ul>
 </section>
 
-<section id="sign-in" data-group="More machines"><h2>Set a password or passkey</h2>
-<p>The hub has one owner. On the hub's computer, <code>cronthing owner link</code> is all you need. To sign in without it, run one of these there:</p>
-<pre>cronthing owner setup password</pre><pre>cronthing owner setup passkey</pre>
+<section id="set-a-password-or-passkey" data-group="More machines"><h2>Set a password or passkey</h2>
+<p>The hub has one owner. On the hub&#39;s computer, <code>cronthing owner link</code> is all you need. To sign in without it, run one of these there:</p>
+<pre>cronthing owner setup password</pre>
+<pre>cronthing owner setup passkey</pre>
 <p>Each prints a link that works once and for 10 minutes. With a public address you can open it on any device. A new login replaces the old one and signs out every browser, so this is also the way back in when you have lost it.</p>
 <p>A browser stays signed in for 12 hours. Change that with <code>cronthing serve --session-hours</code>, from 1 to 720. After five password sign-ins, right or wrong, the hub refuses more until 15 minutes have passed since the last one.</p>
 </section>
 
-<section id="agents" data-group="Agents and other apps"><h2>Let agents see and add jobs</h2>
-<p>The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to cronthing. <a href="#open-calendar">Sign in</a> in your browser first, then connect the app:</p>
-<h3>Claude Code</h3><pre>claude mcp add --transport http --scope user cronthing http://localhost:4270/mcp
+<section id="let-agents-see-and-add-jobs" data-group="Agents and other apps"><h2>Let agents see and add jobs</h2>
+<p>The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to cronthing. <a href="#open-the-calendar">Sign in</a> in your browser first, then connect the app:</p>
+<h3 id="claude-code">Claude Code</h3>
+<pre>claude mcp add --transport http --scope user cronthing http://localhost:4270/mcp
 claude mcp login cronthing</pre>
-<h3>Codex</h3><pre>codex mcp add cronthing --url http://localhost:4270/mcp</pre>
-<h3>Hermes</h3><pre>hermes mcp add cronthing --url http://localhost:4270/mcp --auth oauth</pre>
+<h3 id="codex">Codex</h3>
+<pre>codex mcp add cronthing --url http://localhost:4270/mcp</pre>
+<h3 id="hermes">Hermes</h3>
+<pre>hermes mcp add cronthing --url http://localhost:4270/mcp --auth oauth</pre>
 <p>The app opens a page in your browser, and you approve it there. The page names the app and the address it returns to. When it says that the app gave its name itself, nobody has checked that name.</p>
-<div class="scroll"><table><thead><tr><th>An agent can</th><th>An agent cannot</th></tr></thead><tbody><tr><td>List jobs, and see how runs ended</td><td>Read logs, or the prompt of a job you added</td></tr><tr><td>Add read-only jobs for Claude Code and Codex</td><td>Add shell jobs, use secrets or get more access</td></tr><tr><td>Change jobs that an agent added</td><td>Change a job you added</td></tr><tr><td>Start any trigger job now, yours included</td><td>Start a job that another platform runs</td></tr></tbody></table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>An agent can</th>
+<th>An agent cannot</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>List jobs, and see how runs ended</td>
+<td>Read logs, or the prompt of a job you added</td>
+</tr>
+<tr>
+<td>Add read-only jobs for Claude Code and Codex</td>
+<td>Add shell jobs, use secrets or get more access</td>
+</tr>
+<tr>
+<td>Change jobs that an agent added</td>
+<td>Change a job you added</td>
+</tr>
+<tr>
+<td>Start any trigger job now, yours included</td>
+<td>Start a job that another platform runs</td>
+</tr>
+</tbody></table></div>
 <p>To teach an agent when to use the tools, copy <a href="https://github.com/emersio/cronthing/blob/main/plugins/skill/SKILL.md">SKILL.md</a> to <code>~/.claude/skills/cronthing/SKILL.md</code> for Claude Code, or to <code>~/.agents/skills/cronthing/SKILL.md</code> for Codex.</p>
-<p><code>cronthing agents</code> lists the apps you approved. <code>cronthing agent revoke &lt;id&gt;</code> ends an app's access at its next request.</p>
+<p><code>cronthing agents</code> lists the apps you approved. <code>cronthing agent revoke &lt;id&gt;</code> ends an app&#39;s access at its next request.</p>
 </section>
 
-<section id="imports" data-group="Agents and other apps"><h2>Show jobs from other apps</h2>
+<section id="show-jobs-from-other-apps" data-group="Agents and other apps"><h2>Show jobs from other apps</h2>
 <p>cronthing can show the scheduled jobs of Hermes and Claude Code desktop next to its own. The app keeps running them. cronthing only reads its files and never changes them or starts a job. On the computer with the apps:</p>
 <pre>cronthing import add hermes
 cronthing import add claude-desktop --from &lt;the app's data folder&gt;
 cronthing import list</pre>
 <p>If that computer has a remote runner, add <code>--data-dir ~/.cronthing-runner</code> to each. The runner reads the apps every 5 minutes. It sends job names, schedules and whether each job is on. Prompts, folders and output stay on that computer.</p>
-<div class="scroll"><table><thead><tr><th>App</th><th>Usual folder</th><th>Shows how runs ended</th></tr></thead><tbody><tr><td>Hermes</td><td><code>~/.hermes</code></td><td>Yes, with its error message</td></tr><tr><td>Claude Code desktop</td><td>None, use <code>--from</code></td><td>Only when you ask a Claude session in that app, with cronthing's MCP server and skill, to report them</td></tr></tbody></table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Usual folder</th>
+<th>Shows how runs ended</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hermes</td>
+<td><code>~/.hermes</code></td>
+<td>Yes, with its error message</td>
+</tr>
+<tr>
+<td>Claude Code desktop</td>
+<td>None, use <code>--from</code></td>
+<td>Only when you ask a Claude session in that app, with cronthing&#39;s MCP server and skill, to report them</td>
+</tr>
+</tbody></table></div>
 <p>In WSL, an app installed on Windows keeps its data on the Windows side. Use <code>--from</code> with that folder as WSL sees it, below <code>/mnt</code>. A schedule that is not plain cron, such as an interval, shows only its next run.</p>
-<h3>Another scheduler of your own</h3><p>Any platform can report to cronthing. Add a job with <code>mode: observe</code> and a <code>platform</code> name, without a <code>run</code> block, and let its agent call the <code>report_run</code> tool when it is done.</p>
+<h3 id="another-scheduler-of-your-own">Another scheduler of your own</h3>
+<p>Any platform can report to cronthing. Add a job with <code>mode: observe</code> and a <code>platform</code> name, without a <code>run</code> block, and let its agent call the <code>report_run</code> tool when it is done.</p>
 </section>
 
-<section id="take-over" data-group="Agents and other apps"><h2>Take over a job from another app</h2>
-<p>Print the imported job as a file on the computer with the app, change what you need, and add it on the hub's computer. <code>cronthing import list</code> shows the ids.</p>
+<section id="take-over-a-job-from-another-app" data-group="Agents and other apps"><h2>Take over a job from another app</h2>
+<p>Print the imported job as a file on the computer with the app, change what you need, and add it on the hub&#39;s computer. <code>cronthing import list</code> shows the ids.</p>
 <pre>cronthing import edit claude-desktop-3f9a1c22 &gt; weekly-notes.yaml
 cronthing add weekly-notes.yaml</pre>
 <p>The job keeps its id and its history. Comments at the top of the file name what does not carry over. If <code>schedule</code> or <code>run.adapter</code> is empty, fill it in, or <code>cronthing add</code> refuses the file.</p>
@@ -316,53 +490,374 @@ cronthing add weekly-notes.yaml</pre>
 </section>
 
 <section id="job-file" data-group="Reference"><h2>Job file</h2>
-<div class="scroll"><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>id</code></td><td>from <code>name</code></td><td>Lowercase letters, digits and dashes, at most 100</td></tr><tr><td><code>name</code></td><td>required</td><td>Shown in the calendar, at most 200 characters</td></tr><tr><td><code>schedule</code></td><td>required</td><td><a href="#schedule">Five cron fields</a></td></tr><tr><td><code>timezone</code></td><td><code>UTC</code></td><td>Such as <code>Europe/Berlin</code></td></tr><tr><td><code>mode</code></td><td>required</td><td><code>trigger</code>: cronthing runs the job. <code>observe</code>: another platform runs it and reports</td></tr><tr><td><code>platform</code></td><td>none</td><td>Name of that platform. Only for <code>observe</code>, and required there</td></tr><tr><td><code>enabled</code></td><td><code>true</code></td><td><code>false</code> <a href="#change-job">pauses the job</a></td></tr><tr><td><code>catchup</code></td><td><code>skip</code></td><td><code>skip</code>, <code>once</code> or <code>all</code>, for <a href="#failure">missed times</a></td></tr><tr><td><code>run</code></td><td>none</td><td>What to execute. Only for <code>trigger</code>, and required there</td></tr></tbody></table></div>
-<h3>Inside run</h3>
-<div class="scroll"><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><code>adapter</code></td><td>required</td><td><code>claude-code</code>, <code>codex</code> or <code>shell</code></td></tr><tr><td><code>prompt</code></td><td>required</td><td>The prompt, or the command that <code>sh -c</code> runs</td></tr><tr><td><code>cwd</code></td><td>a new directory</td><td>An existing directory on the runner: an absolute path, or one that starts with <code>~/</code></td></tr><tr><td><code>labels</code></td><td>none</td><td>A runner must have all of them</td></tr><tr><td><code>timeout</code></td><td><code>15m</code></td><td>Such as <code>90s</code>, <code>15m</code> or <code>2h</code>, at most <code>6h</code></td></tr><tr><td><code>maxAttempts</code></td><td><code>1</code></td><td>Attempts in all, from 1 to 10</td></tr><tr><td><code>secrets</code></td><td>none</td><td>Names of <a href="#secrets">secrets</a> the job needs</td></tr><tr><td><code>access</code></td><td><code>read-only</code></td><td><code>read-only</code>, <code>workspace</code> or <code>full</code>. A shell job is always <code>full</code></td></tr></tbody></table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>from <code>name</code></td>
+<td>Lowercase letters, digits and dashes, at most 100</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>required</td>
+<td>Shown in the calendar, at most 200 characters</td>
+</tr>
+<tr>
+<td><code>schedule</code></td>
+<td>required</td>
+<td><a href="#write-a-schedule">Five cron fields</a></td>
+</tr>
+<tr>
+<td><code>timezone</code></td>
+<td><code>UTC</code></td>
+<td>Such as <code>Europe/Berlin</code></td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>required</td>
+<td><code>trigger</code>: cronthing runs the job. <code>observe</code>: another platform runs it and reports</td>
+</tr>
+<tr>
+<td><code>platform</code></td>
+<td>none</td>
+<td>Name of that platform. Only for <code>observe</code>, and required there</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>true</code></td>
+<td><code>false</code> <a href="#change-pause-or-stop-a-job">pauses the job</a></td>
+</tr>
+<tr>
+<td><code>catchup</code></td>
+<td><code>skip</code></td>
+<td><code>skip</code>, <code>once</code> or <code>all</code>, for <a href="#plan-for-failures-and-downtime">missed times</a></td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>none</td>
+<td>What to execute. Only for <code>trigger</code>, and required there</td>
+</tr>
+</tbody></table></div>
+<h3 id="inside-run">Inside run</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>adapter</code></td>
+<td>required</td>
+<td><code>claude-code</code>, <code>codex</code> or <code>shell</code></td>
+</tr>
+<tr>
+<td><code>prompt</code></td>
+<td>required</td>
+<td>The prompt, or the command that <code>sh -c</code> runs</td>
+</tr>
+<tr>
+<td><code>cwd</code></td>
+<td>a new directory</td>
+<td>An existing directory on the runner: an absolute path, or one that starts with <code>~/</code></td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>none</td>
+<td>A runner must have all of them</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><code>15m</code></td>
+<td>Such as <code>90s</code>, <code>15m</code> or <code>2h</code>, at most <code>6h</code></td>
+</tr>
+<tr>
+<td><code>maxAttempts</code></td>
+<td><code>1</code></td>
+<td>Attempts in all, from 1 to 10</td>
+</tr>
+<tr>
+<td><code>secrets</code></td>
+<td>none</td>
+<td>Names of <a href="#give-a-job-a-secret">secrets</a> the job needs</td>
+</tr>
+<tr>
+<td><code>access</code></td>
+<td><code>read-only</code></td>
+<td><code>read-only</code>, <code>workspace</code> or <code>full</code>. A shell job is always <code>full</code></td>
+</tr>
+</tbody></table></div>
 <p>A run finds <code>CRONTHING_JOB_ID</code>, <code>CRONTHING_OCCURRENCE</code> and <code>CRONTHING_ATTEMPT</code> in its environment.</p>
 </section>
 
 <section id="commands" data-group="Reference"><h2>Commands</h2>
-<p>Every command but <code>version</code> and <code>update</code> takes <code>--data-dir &lt;dir&gt;</code>. The <code>import</code> commands and <code>runner --hub</code> work on the computer with the apps or the runner. Use all others on the hub's computer.</p>
-<div class="scroll"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
-<tr><td><code>cronthing serve</code></td><td>Run the hub, with a runner of its own</td></tr><tr><td><code>cronthing add &lt;file&gt;</code></td><td>Add or replace a job</td></tr><tr><td><code>cronthing list</code></td><td>List the jobs</td></tr><tr><td><code>cronthing run &lt;job-id&gt;</code></td><td>Queue one run now</td></tr><tr><td><code>cronthing logs &lt;job-id&gt;</code></td><td>Print the log of the latest run, or of <code>--occurrence &lt;time&gt;</code></td></tr><tr><td><code>cronthing runner --hub &lt;url&gt;</code></td><td>Run a remote runner. Options: <code>--labels</code>, <code>--concurrency</code></td></tr><tr><td><code>cronthing runner pair &lt;name&gt;</code></td><td>Create a token for a remote runner. Option: <code>--labels</code></td></tr><tr><td><code>cronthing runner revoke &lt;id&gt;</code></td><td>Disconnect a remote runner for good</td></tr><tr><td><code>cronthing runners</code></td><td>List runners with labels, agents and state, and imported apps</td></tr><tr><td><code>cronthing owner link</code></td><td>Print a link that signs a browser in</td></tr><tr><td><code>cronthing owner setup &lt;kind&gt;</code></td><td>Print a link that sets a <code>password</code> or <code>passkey</code></td></tr><tr><td><code>cronthing feed link &lt;url&gt;</code></td><td>Create the private calendar link, replacing an earlier one</td></tr><tr><td><code>cronthing feed revoke</code></td><td>Turn that link off</td></tr><tr><td><code>cronthing agents</code></td><td>List the approved agent apps</td></tr><tr><td><code>cronthing agent revoke &lt;id&gt;</code></td><td>End one app's access</td></tr><tr><td><code>cronthing version</code></td><td>Print the version</td></tr><tr><td><code>cronthing update</code></td><td>Install the newest version</td></tr><tr><td><code>cronthing import add &lt;app&gt;</code></td><td>Start showing an app's jobs. Option: <code>--from</code></td></tr><tr><td><code>cronthing import list</code></td><td>Show the jobs found, those left out and why, and any problem</td></tr><tr><td><code>cronthing import edit &lt;job-id&gt;</code></td><td>Print an imported job as a job file</td></tr><tr><td><code>cronthing import remove &lt;app&gt;</code></td><td>Stop reading an app. Its jobs keep their history</td></tr></tbody></table></div>
-<h3>Options of serve</h3>
-<div class="scroll"><table><thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--port</code></td><td><code>4270</code></td><td>Port to listen on</td></tr><tr><td><code>--host</code></td><td><code>127.0.0.1</code></td><td>Address to listen on. With one that is not a loopback address there is no sign-in and no calendar, unless you set a public address</td></tr><tr><td><code>--public-url</code></td><td>none</td><td>The hub's <a href="#proxy">public address</a></td></tr><tr><td><code>--session-hours</code></td><td><code>12</code></td><td>How long a browser stays signed in, 1 to 720</td></tr><tr><td><code>--concurrency</code></td><td><code>2</code></td><td>Runs at a time on the hub's own runner</td></tr><tr><td><code>--no-runner</code></td><td>off</td><td>Run no jobs on the hub's computer</td></tr><tr><td><code>--lease-ttl</code></td><td><code>60</code></td><td>Seconds after which a silent runner loses its run, 1 to 120. Restart remote runners after shortening it</td></tr><tr><td><code>--tick</code></td><td><code>15</code></td><td>Seconds between looks at the schedule, 1 to 30</td></tr></tbody></table></div>
-</section>
-
-<section id="files" data-group="Reference"><h2>Files and disk space</h2>
-<div class="scroll"><table><thead><tr><th>Path</th><th>What it holds</th></tr></thead><tbody><tr><td><code>~/.cronthing/cronthing.db</code></td><td>Jobs, history, runners and sign-in</td></tr><tr><td><code>~/.cronthing/logs/</code></td><td>One log for each run, at most 1 MB over all its attempts</td></tr><tr><td><code>~/.cronthing/runs/</code></td><td>Directories of runs without a <code>cwd</code>, deleted after 7 days</td></tr><tr><td><code>~/.cronthing/secrets.env</code></td><td>Secrets for the hub's own runner. You create it</td></tr><tr><td><code>~/.cronthing-runner/</code></td><td>The same kind of folder for a remote runner</td></tr></tbody></table></div>
-<p>A run takes about 700 bytes in the database and a log file of at least 4 KB. A job that runs every minute adds roughly 370 MB and 2 GB a year, and nothing is deleted for you.</p>
-</section>
-
-<section id="limits" data-group="Reference"><h2>What you can rely on</h2>
-<ul><li>At most one success is recorded for each scheduled time. The work itself can happen twice when you allow retries.</li><li>While the hub is up, every due time is queued. When a runner disappears, the run is offered again until its attempts are used up, then recorded as failed.</li><li>A run is killed at its timeout with the processes it started. A process escapes if it moved to another process group or runs as another user, for example through <code>sudo</code>.</li><li>A runner loses its run when the hub hears nothing from it for 60 seconds. Two unanswered heartbeats in a row are enough.</li><li>Each run records the hash of its job, the versions of cronthing and the agent, runner, attempt, start, end, exit code and log.</li></ul>
-</section>
-
-<section id="trouble" data-group="Reference"><h2>When something goes wrong</h2>
-<p>Start with <code>cronthing logs &lt;job-id&gt;</code> for a job and <code>cronthing runners</code> for a machine.</p>
-<div class="scroll"><table><thead><tr><th>You see</th><th>What to do</th></tr></thead><tbody>
-<tr><td>start cronthing serve first</td><td>The hub has not run with this data folder yet. Start it, then ask for the link again.</td></tr>
-<tr><td>no runner is connected</td><td>Start <code>cronthing serve</code>, or the remote runner.</td></tr>
-<tr><td>no connected runner can take it: local lacks the label laptop</td><td>Start the runner that has the label, or change <code>labels</code> in the job.</td></tr>
-<tr><td>local lacks the codex adapter</td><td>Install the agent on that machine, then restart the runner. If it is installed, the runner was started without your <code>PATH</code>.</td></tr>
-<tr><td>another run of this job is active</td><td>Wait. Runs of one job never overlap. Lower <code>timeout</code> if it hangs.</td></tr>
-<tr><td>secrets.env does not set REPORT_TOKEN</td><td>Add the name to <code>secrets.env</code> on the machine that runs the job.</td></tr>
-<tr><td>secrets.env must be private to its owner</td><td>Run <code>chmod 600</code> on the file.</td></tr>
-<tr><td>the directory … does not exist on this runner</td><td>Create it there, correct <code>cwd</code>, or add a label for the right machine.</td></tr>
-<tr><td>timed out after 900 s</td><td>Raise <code>timeout</code>, or give the agent a smaller task.</td></tr>
-<tr><td>runner lost</td><td>The machine went to sleep, lost its network or stopped. Set <code>maxAttempts</code> above 1 if the job may repeat.</td></tr>
-<tr><td>missed while the hub was not running</td><td>Keep the hub on a computer that stays awake, or set <code>catchup</code>.</td></tr>
-<tr><td>cron expression needs five fields</td><td>Count the fields, and <a href="#schedule">try the schedule here</a>.</td></tr>
-<tr><td>the original is still on</td><td>Switch the job off in the app you took it over from, or both run.</td></tr>
-<tr><td>The agent finishes but changed nothing</td><td>It has read-only access. See <a href="#access">what an agent may do</a>.</td></tr>
-<tr><td>An agent app reports an invalid client</td><td>The hub has forgotten the app. Add the hub to it again.</td></tr>
+<p>Every command but <code>version</code> and <code>update</code> takes <code>--data-dir &lt;dir&gt;</code>. The <code>import</code> commands and <code>runner --hub</code> work on the computer with the apps or the runner. Use all others on the hub&#39;s computer.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cronthing serve</code></td>
+<td>Run the hub, with a runner of its own</td>
+</tr>
+<tr>
+<td><code>cronthing add &lt;file&gt;</code></td>
+<td>Add or replace a job</td>
+</tr>
+<tr>
+<td><code>cronthing list</code></td>
+<td>List the jobs</td>
+</tr>
+<tr>
+<td><code>cronthing run &lt;job-id&gt;</code></td>
+<td>Queue one run now</td>
+</tr>
+<tr>
+<td><code>cronthing logs &lt;job-id&gt;</code></td>
+<td>Print the log of the latest run, or of <code>--occurrence &lt;time&gt;</code></td>
+</tr>
+<tr>
+<td><code>cronthing runner --hub &lt;url&gt;</code></td>
+<td>Run a remote runner. Options: <code>--labels</code>, <code>--concurrency</code></td>
+</tr>
+<tr>
+<td><code>cronthing runner pair &lt;name&gt;</code></td>
+<td>Create a token for a remote runner. Option: <code>--labels</code></td>
+</tr>
+<tr>
+<td><code>cronthing runner revoke &lt;id&gt;</code></td>
+<td>Disconnect a remote runner for good</td>
+</tr>
+<tr>
+<td><code>cronthing runners</code></td>
+<td>List runners with labels, agents and state, and imported apps</td>
+</tr>
+<tr>
+<td><code>cronthing owner link</code></td>
+<td>Print a link that signs a browser in</td>
+</tr>
+<tr>
+<td><code>cronthing owner setup &lt;kind&gt;</code></td>
+<td>Print a link that sets a <code>password</code> or <code>passkey</code></td>
+</tr>
+<tr>
+<td><code>cronthing feed link &lt;url&gt;</code></td>
+<td>Create the private calendar link, replacing an earlier one</td>
+</tr>
+<tr>
+<td><code>cronthing feed revoke</code></td>
+<td>Turn that link off</td>
+</tr>
+<tr>
+<td><code>cronthing agents</code></td>
+<td>List the approved agent apps</td>
+</tr>
+<tr>
+<td><code>cronthing agent revoke &lt;id&gt;</code></td>
+<td>End one app&#39;s access</td>
+</tr>
+<tr>
+<td><code>cronthing version</code></td>
+<td>Print the version</td>
+</tr>
+<tr>
+<td><code>cronthing update</code></td>
+<td>Install the newest version</td>
+</tr>
+<tr>
+<td><code>cronthing import add &lt;app&gt;</code></td>
+<td>Start showing an app&#39;s jobs. Option: <code>--from</code></td>
+</tr>
+<tr>
+<td><code>cronthing import list</code></td>
+<td>Show the jobs found, those left out and why, and any problem</td>
+</tr>
+<tr>
+<td><code>cronthing import edit &lt;job-id&gt;</code></td>
+<td>Print an imported job as a job file</td>
+</tr>
+<tr>
+<td><code>cronthing import remove &lt;app&gt;</code></td>
+<td>Stop reading an app. Its jobs keep their history</td>
+</tr>
+</tbody></table></div>
+<h3 id="options-of-serve">Options of serve</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--port</code></td>
+<td><code>4270</code></td>
+<td>Port to listen on</td>
+</tr>
+<tr>
+<td><code>--host</code></td>
+<td><code>127.0.0.1</code></td>
+<td>Address to listen on. With one that is not a loopback address there is no sign-in and no calendar, unless you set a public address</td>
+</tr>
+<tr>
+<td><code>--public-url</code></td>
+<td>none</td>
+<td>The hub&#39;s <a href="#reach-the-hub-from-outside">public address</a></td>
+</tr>
+<tr>
+<td><code>--session-hours</code></td>
+<td><code>12</code></td>
+<td>How long a browser stays signed in, 1 to 720</td>
+</tr>
+<tr>
+<td><code>--concurrency</code></td>
+<td><code>2</code></td>
+<td>Runs at a time on the hub&#39;s own runner</td>
+</tr>
+<tr>
+<td><code>--no-runner</code></td>
+<td>off</td>
+<td>Run no jobs on the hub&#39;s computer</td>
+</tr>
+<tr>
+<td><code>--lease-ttl</code></td>
+<td><code>60</code></td>
+<td>Seconds after which a silent runner loses its run, 1 to 120. Restart remote runners after shortening it</td>
+</tr>
+<tr>
+<td><code>--tick</code></td>
+<td><code>15</code></td>
+<td>Seconds between looks at the schedule, 1 to 30</td>
+</tr>
 </tbody></table></div>
 </section>
 
-<section id="source" data-group="Reference"><h2>Run it from the source</h2>
+<section id="files-and-disk-space" data-group="Reference"><h2>Files and disk space</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>~/.cronthing/cronthing.db</code></td>
+<td>Jobs, history, runners and sign-in</td>
+</tr>
+<tr>
+<td><code>~/.cronthing/logs/</code></td>
+<td>One log for each run, at most 1 MB over all its attempts</td>
+</tr>
+<tr>
+<td><code>~/.cronthing/runs/</code></td>
+<td>Directories of runs without a <code>cwd</code>, deleted after 7 days</td>
+</tr>
+<tr>
+<td><code>~/.cronthing/secrets.env</code></td>
+<td>Secrets for the hub&#39;s own runner. You create it</td>
+</tr>
+<tr>
+<td><code>~/.cronthing-runner/</code></td>
+<td>The same kind of folder for a remote runner</td>
+</tr>
+</tbody></table></div>
+<p>A run takes about 700 bytes in the database and a log file of at least 4 KB. A job that runs every minute adds roughly 370 MB and 2 GB a year, and nothing is deleted for you.</p>
+</section>
+
+<section id="what-you-can-rely-on" data-group="Reference"><h2>What you can rely on</h2>
+<ul>
+<li>At most one success is recorded for each scheduled time. The work itself can happen twice when you allow retries.</li>
+<li>While the hub is up, every due time is queued. When a runner disappears, the run is offered again until its attempts are used up, then recorded as failed.</li>
+<li>A run is killed at its timeout with the processes it started. A process escapes if it moved to another process group or runs as another user, for example through <code>sudo</code>.</li>
+<li>A runner loses its run when the hub hears nothing from it for 60 seconds. Two unanswered heartbeats in a row are enough.</li>
+<li>Each run records the hash of its job, the versions of cronthing and the agent, runner, attempt, start, end, exit code and log.</li>
+</ul>
+</section>
+
+<section id="when-something-goes-wrong" data-group="Reference"><h2>When something goes wrong</h2>
+<p>Start with <code>cronthing logs &lt;job-id&gt;</code> for a job and <code>cronthing runners</code> for a machine.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>start cronthing serve first</td>
+<td>The hub has not run with this data folder yet. Start it, then ask for the link again.</td>
+</tr>
+<tr>
+<td>no runner is connected</td>
+<td>Start <code>cronthing serve</code>, or the remote runner.</td>
+</tr>
+<tr>
+<td>no connected runner can take it: local lacks the label laptop</td>
+<td>Start the runner that has the label, or change <code>labels</code> in the job.</td>
+</tr>
+<tr>
+<td>local lacks the codex adapter</td>
+<td>Install the agent on that machine, then restart the runner. If it is installed, the runner was started without your <code>PATH</code>.</td>
+</tr>
+<tr>
+<td>another run of this job is active</td>
+<td>Wait. Runs of one job never overlap. Lower <code>timeout</code> if it hangs.</td>
+</tr>
+<tr>
+<td>secrets.env does not set REPORT_TOKEN</td>
+<td>Add the name to <code>secrets.env</code> on the machine that runs the job.</td>
+</tr>
+<tr>
+<td>secrets.env must be private to its owner</td>
+<td>Run <code>chmod 600</code> on the file.</td>
+</tr>
+<tr>
+<td>the directory … does not exist on this runner</td>
+<td>Create it there, correct <code>cwd</code>, or add a label for the right machine.</td>
+</tr>
+<tr>
+<td>timed out after 900 s</td>
+<td>Raise <code>timeout</code>, or give the agent a smaller task.</td>
+</tr>
+<tr>
+<td>runner lost</td>
+<td>The machine went to sleep, lost its network or stopped. Set <code>maxAttempts</code> above 1 if the job may repeat.</td>
+</tr>
+<tr>
+<td>missed while the hub was not running</td>
+<td>Keep the hub on a computer that stays awake, or set <code>catchup</code>.</td>
+</tr>
+<tr>
+<td>cron expression needs five fields</td>
+<td>Count the fields, and <a href="#write-a-schedule">try the schedule here</a>.</td>
+</tr>
+<tr>
+<td>the original is still on</td>
+<td>Switch the job off in the app you took it over from, or both run.</td>
+</tr>
+<tr>
+<td>The agent finishes but changed nothing</td>
+<td>It has read-only access. See <a href="#decide-what-an-agent-may-do">what an agent may do</a>.</td>
+</tr>
+<tr>
+<td>An agent app reports an invalid client</td>
+<td>The hub has forgotten the app. Add the hub to it again.</td>
+</tr>
+</tbody></table></div>
+</section>
+
+<section id="run-it-from-the-source" data-group="Reference"><h2>Run it from the source</h2>
 <p>You need Node 22.18 or later. Node 22 prints an experimental warning for its SQLite module, Node 24 does not. In a copy of <a href="https://github.com/emersio/cronthing">the repository</a>:</p>
 <pre>npm ci --omit=dev
 npm link</pre>
@@ -480,17 +975,33 @@ for (const pre of document.querySelectorAll('main pre')) {
   box.append(button)
 }
 
-const LAYOUTS = { grid: 'Grid: the week by the hour. The dark line is now.', timetable: 'Timetable: one row for each hour in which something runs.', ledger: 'Ledger: what ran on the left, what is still to come on the right.' }
-const layout = (name) => { $('layout').src = `images/calendar-${name}.webp`; $('layout').alt = `The calendar in the ${name} layout`; $('layout-says').textContent = LAYOUTS[name] }
-layout('grid')
-$('layouts').addEventListener('change', (e) => layout(e.target.value))
-const STATES = [
-  ['Scheduled', '', 'Still to come'], ['Pending', '<path d="M6 1.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5"/>', 'Due, and waiting for a runner'],
-  ['Running', '<path d="M6 1.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5"/><path class="solid" d="M6 1.75a4.25 4.25 0 0 1 0 8.5z"/>', 'A runner is working on it'], ['Ok', '<path d="M2 6.5l3 3l5-7"/>', 'It ended well'],
-  ['Failed', '<path d="M2.5 2.5l7 7m0-7l-7 7"/>', 'All attempts are used up. Open it for the reason'], ['Skipped', '<path d="M1.75 2.5l3.5 3.5l-3.5 3.5m5-7l3.5 3.5l-3.5 3.5"/>', 'It did not run, for example because the hub was down'],
-  ['No record', '<path d="M3.75 4.25a2.25 2.25 0 1 1 3.4 1.95c-.75.45-1.15.8-1.15 1.55"/><path class="solid" d="M5.1 9.9a.9.9 0 1 0 1.8 0a.9.9 0 1 0-1.8 0"/>', 'The time has passed and nothing was reported. For a job another app runs, that does not mean it failed'],
-]
-$('states').innerHTML = STATES.map(([name, path, text]) => `<tr><td style="white-space:nowrap"><svg class="mark" viewBox="0 0 12 12" aria-hidden="true">${path}</svg>${name}</td><td>${text}</td></tr>`).join('')
+const layouts = [...$('read-the-calendar').querySelectorAll('figure:has(figcaption)')]
+const shots = layouts.map((figure) => ({ src: figure.querySelector('img').getAttribute('src'), alt: figure.querySelector('img').alt, says: figure.querySelector('figcaption').textContent }))
+const picture = layouts[0].querySelector('img'), says = layouts[0].querySelector('figcaption')
+const segments = document.createElement('fieldset')
+segments.className = 'segments'
+segments.setAttribute('aria-label', 'Calendar layout')
+segments.innerHTML = shots.map((shot, i) => `<label><input type="radio" name="l" value="${i}"${i ? '' : ' checked'}><span>${shot.says.split(':')[0]}</span></label>`).join('')
+layouts[0].before(segments)
+for (const figure of layouts.slice(1)) figure.remove()
+says.setAttribute('role', 'status')
+segments.addEventListener('change', (e) => {
+  const shot = shots[e.target.value]
+  picture.src = shot.src
+  picture.alt = shot.alt
+  says.textContent = shot.says
+})
+const MARKS = {
+  Scheduled: '', Pending: '<path d="M6 1.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5"/>',
+  Running: '<path d="M6 1.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5"/><path class="solid" d="M6 1.75a4.25 4.25 0 0 1 0 8.5z"/>', Ok: '<path d="M2 6.5l3 3l5-7"/>',
+  Failed: '<path d="M2.5 2.5l7 7m0-7l-7 7"/>', Skipped: '<path d="M1.75 2.5l3.5 3.5l-3.5 3.5m5-7l3.5 3.5l-3.5 3.5"/>',
+  'No record': '<path d="M3.75 4.25a2.25 2.25 0 1 1 3.4 1.95c-.75.45-1.15.8-1.15 1.55"/><path class="solid" d="M5.1 9.9a.9.9 0 1 0 1.8 0a.9.9 0 1 0-1.8 0"/>',
+}
+for (const row of $('what-the-marks-mean').nextElementSibling.querySelectorAll('tbody tr')) {
+  const state = row.cells[0]
+  state.style.whiteSpace = 'nowrap'
+  state.insertAdjacentHTML('afterbegin', `<svg class="mark" viewBox="0 0 12 12" aria-hidden="true">${MARKS[state.textContent]}</svg>`)
+}
 
 const sections = [...document.querySelectorAll('main section')], nav = $('nav')
 let group
