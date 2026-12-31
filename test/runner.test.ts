@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
+import packageJson from '../package.json' with { type: 'json' }
 import { shell } from '../src/adapters/shell.ts'
 import type { Adapter, RunContext, RunResult } from '../src/adapters/types.ts'
 import { runnerApi } from '../src/hub.ts'
@@ -82,7 +83,7 @@ test('a shell job runs to ok in its own directory with versions and log', async 
   const cwd = join(realpathSync(dataDir), 'runs/job/2026-01-01T00-00-00.000Z-1')
   assert.deepEqual(
     [run.status, run.reason, run.summary, run.exitCode, run.runnerId, run.adapterVersion, run.agentVersion],
-    ['ok', null, `${cwd}\n`, 0, 'local', '0.2.0', 'posix'],
+    ['ok', null, `${cwd}\n`, 0, 'local', packageJson.version, 'posix'],
   )
   assert.equal(run.specHash, store.getJob('job')!.hash)
   const log = readFileSync(join(dataDir, run.logPath!), 'utf8')
