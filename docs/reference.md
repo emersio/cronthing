@@ -10,7 +10,7 @@ There are two parts. The **hub** keeps the schedule, the history and the calenda
 
 <!-- guide:map -->
 
-The hub keeps its database and logs in `~/.cronthing`. cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.
+The hub keeps its database and logs in `~/.cronthing`, and listens on port 4270 of the loopback addresses `127.0.0.1` and `::1`. cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.
 
 ### Install cronthing
 
@@ -20,7 +20,7 @@ On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:
 curl -fsSL https://github.com/emersio/cronthing/releases/latest/download/install.sh | sh
 ```
 
-This puts one file, `cronthing`, in `~/.local/bin`. It needs neither Node nor `sudo`. If that folder is not first on your `PATH`, the installer says so and leaves your shell files alone. To install somewhere else, set `CRONTHING_INSTALL_DIR`. cronthing does not run on Windows itself, or on Alpine and other musl systems. There is no build for Intel Macs.
+This puts one file, `cronthing`, in `~/.local/bin`. It needs neither Node nor `sudo`. If that folder is not first on your `PATH`, the installer says so and leaves your shell files alone. To install somewhere else, set `CRONTHING_INSTALL_DIR`. cronthing does not run on Windows itself. There is no build for Alpine and other musl systems, or for Intel Macs.
 
 To run agent jobs, `claude` or `codex` must be installed and signed in on the machine that runs them.
 
@@ -30,7 +30,7 @@ To run agent jobs, `claude` or `codex` must be installed and signed in on the ma
 cronthing update
 ```
 
-Then restart `cronthing serve` and your remote runners. cronthing never looks for updates by itself.
+Then restart `cronthing serve` and your remote runners. Update the hub's computer first, then the runners. cronthing never looks for updates by itself.
 
 ### Run your first job
 
@@ -78,7 +78,9 @@ While the hub is running, print a sign-in link and open it in a browser on the s
 cronthing owner link
 ```
 
-The link works once and for 10 minutes. After that the browser stays signed in for 12 hours, and the calendar is at `http://localhost:4270`. To sign in without the command, [set a password or a passkey](#set-a-password-or-passkey).
+The link works once and for 10 minutes. After that the browser stays signed in for 12 hours, and the calendar is at `http://localhost:4270`. To sign in without the command, [set a username and a password, or a passkey](#set-a-password-or-passkey).
+
+The page shows all prompts and logs, so the hub shows it only to a browser signed in as the owner. That keeps out other users of the hub's computer and programs that cannot read the hub's files.
 
 ### Keep the hub running
 
@@ -169,15 +171,15 @@ Set `access` in the `run` block. A shell job is always `full`.
 #### Read-only differs between agents
 
 - **Claude Code** can read files in the job's directory. It gets no web access and no commands. This needs Claude Code 2.1.316 or later.
-- **Codex** can read any file you can read, including `secrets.env`, and what it prints lands in the log. It keeps cached web search. It cannot write, and its commands cannot reach the network.
+- **Codex** can read any file you can read, including `secrets.env`, and what it prints lands in the log. That also holds for a job an agent registered. It keeps cached web search. It cannot write, and its commands cannot reach the network.
 
-A read-only Codex job also ignores the setting that keeps its sign-in in the system keyring. If you use the keyring, set `cli_auth_credentials_store = "file"` in `~/.codex/config.toml` and run `codex login` again.
+A read-only Codex job also ignores the setting that keeps its sign-in in the system keyring, so it runs without that sign-in. If you use the keyring, set `cli_auth_credentials_store = "file"` in `~/.codex/config.toml` and run `codex login` again.
 
-> Use `workspace` and `full` only on projects you trust. Claude Code then runs the project's hooks and MCP servers even in a folder you never marked as trusted, and Codex may mark the repository as trusted.
+> Use `workspace` and `full` only on projects you trust. Claude Code then runs the project's hooks and MCP servers even in a folder you never marked as trusted, and Codex may mark the repository as trusted in your configuration.
 
 ### Give a job a secret
 
-A job file holds only the names of secrets. The values stay on the machine that runs the job, in a file that only you can read. For the hub's own runner:
+A job file holds only the names of secrets. The values stay on the machine that runs the job, in `secrets.env` in the runner's data directory, a file that only you can read. For the hub's own runner:
 
 ```sh
 touch ~/.cronthing/secrets.env
@@ -191,7 +193,7 @@ REPORT_TOKEN="abc#123"
 REPORT_URL=https://reports.example.com/upload
 ```
 
-Names use capital letters, digits and `_`. They cannot start with a digit or with `CRONTHING_`. Put quotes around a value that contains `#` or has spaces at its ends. Then list the names in the job, which gets them as environment variables:
+Names use capital letters, digits and `_`. They cannot start with a digit or with `CRONTHING_`. Put quotes around a value that contains `#` or has spaces at its ends, because an unquoted value stops at the `#` and loses those spaces. Then list the names in the job, which gets them as environment variables:
 
 ```yaml
 id: report
@@ -204,6 +206,8 @@ run:
     curl -sSf -H "Authorization: Bearer $REPORT_TOKEN" "$REPORT_URL"
   secrets: [REPORT_TOKEN, REPORT_URL]
 ```
+
+A run fails before it starts when a secret is missing or other users can read the file.
 
 > Output goes to the hub as it is. A job that prints a secret puts it in the log.
 
@@ -284,11 +288,13 @@ In the terminal, `cronthing logs <job-id>` prints the log of the latest run. Add
 
 ### See jobs in your calendar app
 
-A calendar app on the hub's computer can subscribe to this address. It needs no sign-in, so every user of that computer can read job names, ids and times there:
+A calendar app on the hub's computer can subscribe to this address. It needs no sign-in, because calendar apps cannot sign in, so every user of that computer can read job names, ids and times there:
 
 ```
 http://127.0.0.1:4270/calendar.ics
 ```
+
+It is not answered on the public address.
 
 An online calendar service needs a [public address](#reach-the-hub-from-outside) and a private link:
 
@@ -296,13 +302,13 @@ An online calendar service needs a [public address](#reach-the-hub-from-outside)
 cronthing feed link https://cron.example.com
 ```
 
-The link is printed once. Whoever has it sees job names, ids and times, and nothing else. `cronthing feed revoke` turns it off. Services check on their own schedule and may take a day or more to show a change.
+The link is printed once. Whoever has it sees job names, ids and times, and nothing else. The calendar service stores it, and so does the proxy if it keeps an access log. `cronthing feed revoke` turns it off. The feed asks calendar apps to check every hour. Each service decides for itself and may take a day or more to show a change.
 
 ## More machines
 
 ### Run jobs on another machine
 
-A remote runner connects to the hub over HTTPS and asks for work. It needs no open port of its own, but the hub needs a [public address](#reach-the-hub-from-outside).
+A remote runner connects to the hub over HTTPS and asks for work. It needs no open port of its own. Without TLS a runner accepts only a hub on its own machine, because its token would travel unencrypted, so a hub on another machine needs a [public address](#reach-the-hub-from-outside).
 
 On the hub, create a token:
 
@@ -310,11 +316,15 @@ On the hub, create a token:
 cronthing runner pair laptop --labels laptop
 ```
 
+`--labels a,b` sets several labels.
+
 On the other machine, install cronthing, paste the `export CRONTHING_RUNNER_TOKEN=…` line that was printed, and start the runner:
 
 ```sh
 cronthing runner --hub https://cron.example.com
 ```
+
+`CRONTHING_HUB` can stand in for `--hub`, and `--labels a,b` here replaces the labels set at pairing. `--token` works too, but other users of that machine can see it.
 
 A job with this line in its `run` block now runs there:
 
@@ -350,14 +360,14 @@ For remote runners and the calendar link alone, `/runner/*` and `/feed/*` are en
 cronthing serve --public-url https://cron.example.com
 ```
 
-- The address starts with `https://` and has no path.
+- The address starts with `https://` and has no path. The owner then signs in and opens the calendar at that address; `localhost` leads there.
 - The proxy must set `X-Forwarded-For` to the client's address, as Caddy does. Sign-in attempts are limited per address.
-- Only the proxy may reach the hub's port.
-- Do not forward everything. That could publish `/calendar.ics` with all job names and times.
+- Only the proxy may reach the hub's port, or others can evade that limit by setting the header themselves.
+- Do not forward everything. A proxy that does so and also rewrites the `Host` header to the hub's address would publish `/calendar.ics`, with all job names and times.
 
 ### Set a password or passkey
 
-The hub has one owner. On the hub's computer, `cronthing owner link` is all you need. To sign in without it, run one of these there:
+The hub has one owner. On the hub's computer, `cronthing owner link` is all you need. It is safe because whoever can run it with the hub's files could also replace the login. To sign in without it, set a username and a password, or a passkey. Run one of these there:
 
 ```sh
 cronthing owner setup password
@@ -367,15 +377,15 @@ cronthing owner setup password
 cronthing owner setup passkey
 ```
 
-Each prints a link that works once and for 10 minutes. With a public address you can open it on any device. A new login replaces the old one and signs out every browser, so this is also the way back in when you have lost it.
+Each prints a link that works once and for 10 minutes. With a public address you can open it on any device. A new login replaces the old one, whichever kind it was, and signs out every browser, so this is also the way back in when you have lost it.
 
-A browser stays signed in for 12 hours. Change that with `cronthing serve --session-hours`, from 1 to 720. After five password sign-ins, right or wrong, the hub refuses more until 15 minutes have passed since the last one.
+A browser stays signed in for 12 hours, counted from signing in. Change that with `cronthing serve --session-hours`, from 1 to 720. The change counts for browsers that sign in from then on. "Sign out" on the page ends it sooner. The hours also apply to approving agent apps, so choose fewer for a browser others can use. After five password sign-ins, right or wrong, the hub refuses more until 15 minutes have passed since the last one.
 
 ## Agents and other apps
 
 ### Let agents see and add jobs
 
-The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to cronthing. [Sign in](#open-the-calendar) in your browser first, then connect the app:
+The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to cronthing. An app gets only the hub's address. Be [signed in](#open-the-calendar) in your browser first, or have a password or passkey set, then connect the app:
 
 #### Claude Code
 
@@ -396,7 +406,21 @@ codex mcp add cronthing --url http://localhost:4270/mcp
 hermes mcp add cronthing --url http://localhost:4270/mcp --auth oauth
 ```
 
+For a hub on another machine, use its public address, such as `https://cron.example.com/mcp`.
+
 The app opens a page in your browser, and you approve it there. The page names the app and the address it returns to. When it says that the app gave its name itself, nobody has checked that name.
+
+An app registers with the hub before you see that page. The hub forgets an app you have not approved after 24 hours, or sooner once 100 newer ones have registered, so that strangers cannot pile up registrations. A revoked app is forgotten 24 hours after the revoke.
+
+| Tool | What it does |
+| --- | --- |
+| `list_jobs` | List every job with its schedule, next time and last run |
+| `show_job` | Show one job with its newest runs, 10 unless the agent asks for up to 100 |
+| `register_job` | Add a job, or change one an agent added |
+| `run_now` | Queue one run of a trigger job |
+| `report_run` | Record how a run of an `observe` job ended |
+
+`list_jobs` and `show_job` include imported jobs, with `addedBy: "platform"`. Agents cannot register a job with the id of an imported one, or an `observe` job with the same platform and name.
 
 | An agent can | An agent cannot |
 | --- | --- |
@@ -405,9 +429,11 @@ The app opens a page in your browser, and you approve it there. The page names t
 | Change jobs that an agent added | Change a job you added |
 | Start any trigger job now, yours included | Start a job that another platform runs |
 
+Agents can read the schedule of every job, and how its runs ended, with the exit code and the agent's summary. No tool returns a log, the prompt or other settings of a job you added, or the output of a shell job.
+
 To teach an agent when to use the tools, copy [SKILL.md](https://github.com/emersio/cronthing/blob/main/plugins/skill/SKILL.md) to `~/.claude/skills/cronthing/SKILL.md` for Claude Code, or to `~/.agents/skills/cronthing/SKILL.md` for Codex.
 
-`cronthing agents` lists the apps you approved. `cronthing agent revoke <id>` ends an app's access at its next request.
+`cronthing agents` lists the apps you approved. `cronthing agent revoke <id>` ends an app's access at its next request, and it has to be approved again. Claude Code, Codex and other apps with a document published by their maker count as one app on all your computers, so revoking one ends its access on every computer. A new owner login does not end it.
 
 ### Show jobs from other apps
 
@@ -419,14 +445,18 @@ cronthing import add claude-desktop --from <the app's data folder>
 cronthing import list
 ```
 
-If that computer has a remote runner, add `--data-dir ~/.cronthing-runner` to each. The runner reads the apps every 5 minutes. It sends job names, schedules and whether each job is on. Prompts, folders and output stay on that computer.
+Nothing is read until you add an app. If that computer has a remote runner, add `--data-dir ~/.cronthing-runner` to each. The runner reads the apps when it starts and every 5 minutes after that. It sends job names, schedules and whether each job is on. For Hermes it also sends how each run ended, with Hermes' error message, for runs since you added the app and from the last 7 days. Prompts, folders and output stay on that computer.
 
-| App | Usual folder | Shows how runs ended |
-| --- | --- | --- |
-| Hermes | `~/.hermes` | Yes, with its error message |
-| Claude Code desktop | None, use `--from` | Only when you ask a Claude session in that app, with cronthing's MCP server and skill, to report them |
+| App | Reads | Usual folder | Shows how runs ended |
+| --- | --- | --- | --- |
+| Hermes | `cron/jobs.json` and the `timezone` in `config.yaml` | `~/.hermes` | Yes, with its error message |
+| Claude Code desktop | `claude-code-sessions/*/*/scheduled-tasks.json`, in the folder or one folder below it | None, use `--from` | Only when you ask a Claude session in that app, with cronthing's MCP server and skill, to report them |
 
-In WSL, an app installed on Windows keeps its data on the Windows side. Use `--from` with that folder as WSL sees it, below `/mnt`. A schedule that is not plain cron, such as an interval, shows only its next run.
+In WSL, an app installed on Windows keeps its data on the Windows side. Use `--from` with that folder as WSL sees it, below `/mnt`.
+
+A schedule that cronthing's cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.
+
+An imported job is an `observe` job with its app as platform. Its id is the platform and a code made from the app's own id for it, so it stays when the job is renamed. It follows its original's name, schedule and on or off state. When the original is deleted, the job is marked as removed and keeps its history. When the app's files are missing or not in the expected format, the jobs stay as they were and `cronthing runners` and the page show the problem.
 
 #### Another scheduler of your own
 
@@ -441,9 +471,11 @@ cronthing import edit claude-desktop-3f9a1c22 > weekly-notes.yaml
 cronthing add weekly-notes.yaml
 ```
 
-The job keeps its id and its history. Comments at the top of the file name what does not carry over. If `schedule` or `run.adapter` is empty, fill it in, or `cronthing add` refuses the file.
+The job keeps its id and its history, and the app's later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has `labels: [local]`, so the job runs on the runner next to the app, and `read-only` access. When the original has no cron schedule, or comes from an app whose agent cronthing cannot run, `schedule` or `run.adapter` is empty, and `cronthing add` refuses the file until you fill it in.
 
-> Then switch the original off in its app. cronthing cannot do that, and until you do, both run.
+The job runs with the agent installed next to the runner: in WSL, that is the Claude Code or Codex installed in WSL, with its own sign-in and settings.
+
+> Then switch the original off in its app. cronthing cannot do that, and until you do, both run, and `cronthing add`, `cronthing list` and the job's page warn about it.
 
 ## Reference
 
@@ -456,7 +488,7 @@ The job keeps its id and its history. Comments at the top of the file name what 
 | `schedule` | required | [Five cron fields](#write-a-schedule) |
 | `timezone` | `UTC` | Such as `Europe/Berlin` |
 | `mode` | required | `trigger`: cronthing runs the job. `observe`: another platform runs it and reports |
-| `platform` | none | Name of that platform. Only for `observe`, and required there |
+| `platform` | none | Name of that platform, at most 200 characters. Only for `observe`, and required there |
 | `enabled` | `true` | `false` [pauses the job](#change-pause-or-stop-a-job) |
 | `catchup` | `skip` | `skip`, `once` or `all`, for [missed times](#plan-for-failures-and-downtime) |
 | `run` | none | What to execute. Only for `trigger`, and required there |
@@ -467,7 +499,7 @@ The job keeps its id and its history. Comments at the top of the file name what 
 | --- | --- | --- |
 | `adapter` | required | `claude-code`, `codex` or `shell` |
 | `prompt` | required | The prompt, or the command that `sh -c` runs |
-| `cwd` | a new directory | An existing directory on the runner: an absolute path, or one that starts with `~/` |
+| `cwd` | a new directory | An existing directory on the runner: an absolute path, or one that starts with `~/`, the runner's home |
 | `labels` | none | A runner must have all of them |
 | `timeout` | `15m` | Such as `90s`, `15m` or `2h`, at most `6h` |
 | `maxAttempts` | `1` | Attempts in all, from 1 to 10 |
@@ -478,38 +510,38 @@ A run finds `CRONTHING_JOB_ID`, `CRONTHING_OCCURRENCE` and `CRONTHING_ATTEMPT` i
 
 ### Commands
 
-Every command but `version` and `update` takes `--data-dir <dir>`. The `import` commands and `runner --hub` work on the computer with the apps or the runner. Use all others on the hub's computer.
+Every command but `version` and `update` takes `--data-dir <dir>`. The `import` commands and `runner --hub` work on the computer with the apps or the runner. All others work on the hub's database, so use them on the hub's computer.
 
 | Command | What it does |
 | --- | --- |
 | `cronthing serve` | Run the hub, with a runner of its own |
 | `cronthing add <file>` | Add or replace a job |
 | `cronthing list` | List the jobs |
-| `cronthing run <job-id>` | Queue one run now |
+| `cronthing run <job-id>` | Queue one run now. While a run queued this way still waits, another is not added |
 | `cronthing logs <job-id>` | Print the log of the latest run, or of `--occurrence <time>` |
 | `cronthing runner --hub <url>` | Run a remote runner. Options: `--labels`, `--concurrency` |
 | `cronthing runner pair <name>` | Create a token for a remote runner. Option: `--labels` |
 | `cronthing runner revoke <id>` | Disconnect a remote runner for good |
-| `cronthing runners` | List runners with labels, agents and state, and imported apps |
+| `cronthing runners` | List runners with labels, agents and state, and each imported app with its last report |
 | `cronthing owner link` | Print a link that signs a browser in |
 | `cronthing owner setup <kind>` | Print a link that sets a `password` or `passkey` |
 | `cronthing feed link <url>` | Create the private calendar link, replacing an earlier one |
 | `cronthing feed revoke` | Turn that link off |
-| `cronthing agents` | List the approved agent apps |
-| `cronthing agent revoke <id>` | End one app's access |
+| `cronthing agents` | List the approved agent apps: id, name, how the app identified itself, where it returns after sign-in, when it was approved and last used |
+| `cronthing agent revoke <id>` | End one app's access. It has to be approved again |
 | `cronthing version` | Print the version |
 | `cronthing update` | Install the newest version |
 | `cronthing import add <app>` | Start showing an app's jobs. Option: `--from` |
 | `cronthing import list` | Show the jobs found, those left out and why, and any problem |
 | `cronthing import edit <job-id>` | Print an imported job as a job file |
-| `cronthing import remove <app>` | Stop reading an app. Its jobs keep their history |
+| `cronthing import remove <app>` | Stop reading an app. Its jobs are marked as removed and keep their history |
 
 #### Options of serve
 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--port` | `4270` | Port to listen on |
-| `--host` | `127.0.0.1` | Address to listen on. With one that is not a loopback address there is no sign-in and no calendar, unless you set a public address |
+| `--host` | `127.0.0.1` | Address to listen on. The default also listens on `::1`. With one that is not a loopback address there is no sign-in and no calendar, unless you set a public address |
 | `--public-url` | none | The hub's [public address](#reach-the-hub-from-outside) |
 | `--session-hours` | `12` | How long a browser stays signed in, 1 to 720 |
 | `--concurrency` | `2` | Runs at a time on the hub's own runner |
@@ -523,7 +555,7 @@ Every command but `version` and `update` takes `--data-dir <dir>`. The `import` 
 | --- | --- |
 | `~/.cronthing/cronthing.db` | Jobs, history, runners and sign-in |
 | `~/.cronthing/logs/` | One log for each run, at most 1 MB over all its attempts |
-| `~/.cronthing/runs/` | Directories of runs without a `cwd`, deleted after 7 days |
+| `~/.cronthing/runs/` | Directories of runs without a `cwd`. Once an hour at most, when a run starts, its runner deletes those older than 7 days |
 | `~/.cronthing/secrets.env` | Secrets for the hub's own runner. You create it |
 | `~/.cronthing-runner/` | The same kind of folder for a remote runner |
 
@@ -531,7 +563,7 @@ A run takes about 700 bytes in the database and a log file of at least 4 KB. A j
 
 ### What you can rely on
 
-- At most one success is recorded for each scheduled time. The work itself can happen twice when you allow retries.
+- At most one success is recorded for each scheduled time: a runner that lost its claim on a run cannot report a result for it any more. The work itself can happen twice when you allow retries.
 - While the hub is up, every due time is queued. When a runner disappears, the run is offered again until its attempts are used up, then recorded as failed.
 - A run is killed at its timeout with the processes it started. A process escapes if it moved to another process group or runs as another user, for example through `sudo`.
 - A runner loses its run when the hub hears nothing from it for 60 seconds. Two unanswered heartbeats in a row are enough.
@@ -568,7 +600,7 @@ npm ci --omit=dev
 npm link
 ```
 
-If `npm link` fails with `EACCES`, run `NPM_CONFIG_PREFIX=~/.local npm link` and have `~/.local/bin` on your `PATH`. To update, run `git pull` and `npm ci --omit=dev`.
+`npm link` puts the `cronthing` command on your `PATH`. It writes to npm's global directory; if that fails with `EACCES`, run `NPM_CONFIG_PREFIX=~/.local npm link` and have `~/.local/bin` on your `PATH`. To update, run `git pull` and `npm ci --omit=dev`.
 
 To build the single file yourself, for the system you build it on:
 
@@ -577,4 +609,4 @@ npm ci
 npm run build:binary
 ```
 
-This writes `dist/cronthing`, which is about 110 MB.
+This writes `dist/cronthing`, one file of about 110 MB that needs neither Node nor this repository. It takes the same commands and reads the same data as the version that runs on Node.
