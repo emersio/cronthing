@@ -1,10 +1,10 @@
-# cronthing
+# Cronthing
 
-cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.
+Cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.
 
 It is self-hosted: a hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. Any other agent with a command line runs as a shell job, which always has full access. Scheduled jobs from Claude Code desktop and Hermes can appear beside your own. A calendar page shows every planned time and every run with its log.
 
-The hub keeps its database and logs on your machine, in `~/.cronthing`. cronthing sends nothing to a service of its own.
+The hub keeps its database and logs on your machine, in `~/.cronthing`. Cronthing sends nothing to a service of its own.
 
 ![The calendar, with a week of planned and finished runs](website/images/calendar-grid.webp)
 
@@ -16,7 +16,7 @@ On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:
 curl -fsSL https://github.com/emersio/cronthing/releases/latest/download/install.sh | sh
 ```
 
-This puts one file, `cronthing`, in `~/.local/bin`. To update it later, run `cronthing update`. [Install cronthing](docs/reference.md#install-cronthing) has the details, and [Run it from the source](docs/reference.md#run-it-from-the-source) is for a copy of this repository.
+This puts one file, `cronthing`, in `~/.local/bin`. To update it later, run `cronthing update`. [Install Cronthing](docs/reference.md#install-cronthing) has the details, and [Run it from the source](docs/reference.md#run-it-from-the-source) is for a copy of this repository.
 
 ## First job
 
@@ -104,10 +104,10 @@ The smoke script starts a hub and a remote runner in a temporary directory, take
 | `docs/` | The guide's text |
 | `website/` | The site at [cronthing.com](https://cronthing.com/) |
 | `scripts/` | The guide builder, the installer and the smoke test |
-| `plugins/skill/` | The skill that teaches agents to use cronthing |
+| `plugins/skill/` | The skill that teaches agents to use Cronthing |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) maps every module, follows a run through the code, and names the rules the code keeps.
 
 ## License
 
-Copyright (C) 2026 terminalis. cronthing is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).
+Copyright (C) 2026 terminalis. Cronthing is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`). See [LICENSE](LICENSE).

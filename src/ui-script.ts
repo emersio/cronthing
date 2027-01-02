@@ -535,7 +535,7 @@ function renderRunners() {
       el('p', null, 'Jobs wait until a runner connects. Pair one, then start it with the token.'),
       steps([
         ["On the hub's computer, create a token for the new runner:", 'cronthing runner pair laptop'],
-        [['On the other computer, install cronthing, paste the ', el('code', null, 'export'), " line this printed, then start the runner with the hub's HTTPS address:"], 'cronthing runner --hub <url>'],
+        [['On the other computer, install Cronthing, paste the ', el('code', null, 'export'), " line this printed, then start the runner with the hub's HTTPS address:"], 'cronthing runner --hub <url>'],
       ]),
     ),
     ...runners.map((runner) => runnerCard(runner, names)),

@@ -1,6 +1,6 @@
-# How to use cronthing
+# How to use Cronthing
 
-cronthing runs jobs at set times on your own machines, with Claude Code, Codex or a shell command, and shows every planned time and every run on a calendar. The first five sections take you from nothing to a running job. The rest you can read when you need it.
+Cronthing runs jobs at set times on your own machines, with Claude Code, Codex or a shell command, and shows every planned time and every run on a calendar. The first five sections take you from nothing to a running job. The rest you can read when you need it.
 
 ## Start
 
@@ -10,9 +10,9 @@ There are two parts. The **hub** keeps the schedule, the history and the calenda
 
 <!-- guide:map -->
 
-The hub keeps its database and logs in `~/.cronthing`, and listens on port 4270 of the loopback addresses `127.0.0.1` and `::1`. cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.
+The hub keeps its database and logs in `~/.cronthing`, and listens on port 4270 of the loopback addresses `127.0.0.1` and `::1`. Cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.
 
-### Install cronthing
+### Install Cronthing
 
 On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:
 
@@ -20,7 +20,7 @@ On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:
 curl -fsSL https://github.com/emersio/cronthing/releases/latest/download/install.sh | sh
 ```
 
-This puts one file, `cronthing`, in `~/.local/bin`. It needs neither Node nor `sudo`. If that folder is not first on your `PATH`, the installer says so and leaves your shell files alone. To install somewhere else, set `CRONTHING_INSTALL_DIR`. cronthing does not run on Windows itself. There is no build for Alpine and other musl systems, or for Intel Macs.
+This puts one file, `cronthing`, in `~/.local/bin`. It needs neither Node nor `sudo`. If that folder is not first on your `PATH`, the installer says so and leaves your shell files alone. To install somewhere else, set `CRONTHING_INSTALL_DIR`. Cronthing does not run on Windows itself. There is no build for Alpine and other musl systems, or for Intel Macs.
 
 To run agent jobs, `claude` or `codex` must be installed and signed in on the machine that runs them.
 
@@ -30,7 +30,7 @@ To run agent jobs, `claude` or `codex` must be installed and signed in on the ma
 cronthing update
 ```
 
-Then restart `cronthing serve` and your remote runners. Update the hub's computer first, then the runners. cronthing never looks for updates by itself.
+Then restart `cronthing serve` and your remote runners. Update the hub's computer first, then the runners. Cronthing never looks for updates by itself.
 
 ### Run your first job
 
@@ -90,7 +90,7 @@ On Linux, and on WSL with systemd, save this as `~/.config/systemd/user/cronthin
 
 ```ini
 [Unit]
-Description=cronthing hub
+Description=Cronthing hub
 
 [Service]
 ExecStart=/bin/bash -lc "exec cronthing serve"
@@ -241,7 +241,7 @@ Runs of one job never overlap. A due time waits while the previous run is active
 
 Edit the file and add it again. A file with an `id` that exists replaces the whole job, so keep your job files.
 
-To pause a job, set `enabled: false` and add it. Its waiting runs are discarded and do not come back, an active run finishes, and `cronthing run` still works. Set it back to `true` to resume. There is no command that deletes a job, and cronthing never deletes history or logs. An agent's report for an `observe` job can replace an earlier report for the same time. It cannot replace how a run ended once cronthing has read that from the app that ran it.
+To pause a job, set `enabled: false` and add it. Its waiting runs are discarded and do not come back, an active run finishes, and `cronthing run` still works. Set it back to `true` to resume. There is no command that deletes a job, and Cronthing never deletes history or logs. An agent's report for an `observe` job can replace an earlier report for the same time. It cannot replace how a run ended once Cronthing has read that from the app that ran it.
 
 ## The calendar
 
@@ -279,7 +279,7 @@ The page follows your system's light or dark setting until you pick Light or Dar
 
 ### Look into a run
 
-Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job's recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code. For a run that cronthing did not make, Origin names the agent app that reported it, or says that cronthing read it from the app that ran it.
+Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job's recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code. For a run that Cronthing did not make, Origin names the agent app that reported it, or says that Cronthing read it from the app that ran it.
 
 ![A failed run opened from the calendar, with its reason and its log](../website/images/run-failed.webp)
 *A failed run. The log says what to do: sign Codex in on that machine.*
@@ -318,7 +318,7 @@ cronthing runner pair laptop --labels laptop
 
 `--labels a,b` sets several labels.
 
-On the other machine, install cronthing, paste the `export CRONTHING_RUNNER_TOKEN=…` line that was printed, and start the runner:
+On the other machine, install Cronthing, paste the `export CRONTHING_RUNNER_TOKEN=…` line that was printed, and start the runner:
 
 ```sh
 cronthing runner --hub https://cron.example.com
@@ -385,7 +385,7 @@ A browser stays signed in for 12 hours, counted from signing in. Change that wit
 
 ### Let agents see and add jobs
 
-The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to cronthing. An app gets only the hub's address. Be [signed in](#open-the-calendar) in your browser first, or have a password or passkey set, then connect the app:
+The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to Cronthing. An app gets only the hub's address. Be [signed in](#open-the-calendar) in your browser first, or have a password or passkey set, then connect the app:
 
 #### Claude Code
 
@@ -428,9 +428,9 @@ An app registers with the hub before you see that page. The hub forgets an app y
 | Add read-only jobs for Claude Code and Codex | Add shell jobs, use secrets or get more access |
 | Change jobs that an agent added | Change a job you added |
 | Start any trigger job now, yours included | Start a job that another platform runs |
-| Report runs of `observe` jobs, under its name | Change how a run ended once cronthing has read that from the app that ran it |
+| Report runs of `observe` jobs, under its name | Change how a run ended once Cronthing has read that from the app that ran it |
 
-Agents can read the schedule of every job, and how its runs ended, with the exit code. They get the agent's summary of a run only when you added the job, and the summary an app reported for an `observe` job. No tool returns a log, the prompt of a job you added, the output of a shell job, or the summary of a run that cronthing made for a job an agent added. You read that summary in the calendar or with `cronthing logs`. It stays withheld for those runs when you later add a job with the same id. A run made by cronthing 0.2.0 has no summary in the tools either, whoever added its job. Tools do return a job's adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.
+Agents can read the schedule of every job, and how its runs ended, with the exit code. They get the agent's summary of a run only when you added the job, and the summary an app reported for an `observe` job. No tool returns a log, the prompt of a job you added, the output of a shell job, or the summary of a run that Cronthing made for a job an agent added. You read that summary in the calendar or with `cronthing logs`. It stays withheld for those runs when you later add a job with the same id. A run made by Cronthing 0.2.0 has no summary in the tools either, whoever added its job. Tools do return a job's adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.
 
 > A job an agent added still reads files where it runs: with Claude Code those in the folder the app chose, with Codex any file you can read, `secrets.env` included. The tools tell the app whether each run ended ok and when, not what the agent said. Through many runs an app could still learn a little about a file that way, and you see each of those runs on the calendar. Approve only apps you trust to add jobs.
 
@@ -440,7 +440,7 @@ To teach an agent when to use the tools, copy [SKILL.md](https://github.com/emer
 
 ### Show jobs from other apps
 
-cronthing can show the scheduled jobs of Hermes and Claude Code desktop next to its own. The app keeps running them. cronthing only reads its files and never changes them or starts a job. On the computer with the apps:
+Cronthing can show the scheduled jobs of Hermes and Claude Code desktop next to its own. The app keeps running them. Cronthing only reads its files and never changes them or starts a job. On the computer with the apps:
 
 ```sh
 cronthing import add hermes
@@ -453,19 +453,19 @@ Nothing is read until you add an app. If that computer has a remote runner, add 
 | App | Reads | Usual folder | Shows how runs ended |
 | --- | --- | --- | --- |
 | Hermes | `cron/jobs.json`, the `timezone` in `config.yaml`, and `cron/executions.db` for how runs ended, which it copies to the system's temporary folder to read | `~/.hermes` | Yes, with its error message |
-| Claude Code desktop | `claude-code-sessions/*/*/scheduled-tasks.json`, in the folder or one folder below it | None, use `--from` | Only when you ask a Claude session in that app, with cronthing's MCP server and skill, to report them |
+| Claude Code desktop | `claude-code-sessions/*/*/scheduled-tasks.json`, in the folder or one folder below it | None, use `--from` | Only when you ask a Claude session in that app, with Cronthing's MCP server and skill, to report them |
 
 In WSL, an app installed on Windows keeps its data on the Windows side. Use `--from` with that folder as WSL sees it, below `/mnt`.
 
-A schedule that cronthing's cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A Claude Code desktop task whose cron schedule cronthing cannot read is not shown; `cronthing import list` says why. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.
+A schedule that Cronthing's cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A Claude Code desktop task whose cron schedule Cronthing cannot read is not shown; `cronthing import list` says why. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.
 
 An imported job is an `observe` job with its app as platform. Its id is the platform and a code made from the app's own id for it, so it stays when the job is renamed. It follows its original's name, schedule and on or off state. When the original is deleted, the job is marked as removed and keeps its history. When the app's files are missing or not in the expected format, the jobs stay as they were and `cronthing runners` and the page show the problem.
 
-How a run ended, as cronthing read it from Hermes, stands. An agent's report can add a summary to such a run, not change how it ended. When an agent reported a run before cronthing read it, what cronthing reads replaces how it ended and keeps the summary.
+How a run ended, as Cronthing read it from Hermes, stands. An agent's report can add a summary to such a run, not change how it ended. When an agent reported a run before Cronthing read it, what Cronthing reads replaces how it ended and keeps the summary.
 
 #### Another scheduler of your own
 
-Any platform can report to cronthing. Add a job with `mode: observe` and a `platform` name, without a `run` block, and let its agent call the `report_run` tool when it is done. Each report is recorded with the agent app that made it.
+Any platform can report to Cronthing. Add a job with `mode: observe` and a `platform` name, without a `run` block, and let its agent call the `report_run` tool when it is done. Each report is recorded with the agent app that made it.
 
 ### Take over a job from another app
 
@@ -476,11 +476,11 @@ cronthing import edit claude-desktop-3f9a1c22 > weekly-notes.yaml
 cronthing add weekly-notes.yaml
 ```
 
-The job keeps its id and its history, and the app's later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has `labels: [local]`, the label of the hub's own runner, and `read-only` access. If the app sits beside a remote runner, change the label to one of that runner's, or the job runs on the hub's computer. When the original has no cron schedule, or comes from an app whose agent cronthing cannot run, `schedule` or `run.adapter` is empty, and `cronthing add` refuses the file until you fill it in.
+The job keeps its id and its history, and the app's later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has `labels: [local]`, the label of the hub's own runner, and `read-only` access. If the app sits beside a remote runner, change the label to one of that runner's, or the job runs on the hub's computer. When the original has no cron schedule, or comes from an app whose agent Cronthing cannot run, `schedule` or `run.adapter` is empty, and `cronthing add` refuses the file until you fill it in.
 
 The job runs with the agent installed next to the runner: in WSL, that is the Claude Code or Codex installed in WSL, with its own sign-in and settings.
 
-> Then switch the original off in its app. cronthing cannot do that, and until you do, both run, and `cronthing add`, `cronthing list` and the job's page warn about it.
+> Then switch the original off in its app. Cronthing cannot do that, and until you do, both run, and `cronthing add`, `cronthing list` and the job's page warn about it.
 
 ## Reference
 
@@ -492,7 +492,7 @@ The job runs with the agent installed next to the runner: in WSL, that is the Cl
 | `name` | required | Shown in the calendar, at most 200 characters |
 | `schedule` | required | [Five cron fields](#write-a-schedule) |
 | `timezone` | `UTC` | Such as `Europe/Berlin` |
-| `mode` | required | `trigger`: cronthing runs the job. `observe`: another platform runs it and reports |
+| `mode` | required | `trigger`: Cronthing runs the job. `observe`: another platform runs it and reports |
 | `platform` | none | Name of that platform, at most 200 characters. Only for `observe`, and required there |
 | `enabled` | `true` | `false` [pauses the job](#change-pause-or-stop-a-job) |
 | `catchup` | `skip` | `skip`, `once` or `all`, for [missed times](#plan-for-failures-and-downtime) |
@@ -572,7 +572,7 @@ A run takes about 700 bytes in the database and a log file of at least 4 KB. A j
 - While the hub is up, every due time is queued. When a runner disappears, the run is offered again until its attempts are used up, then recorded as failed.
 - A run is killed at its timeout with the processes it started. A process escapes if it moved to another process group or runs as another user, for example through `sudo`.
 - A runner loses its run when the hub hears nothing from it for 60 seconds. Two unanswered heartbeats in a row are enough.
-- Each run records the hash of its job, the versions of cronthing and the agent, runner, attempt, start, end, exit code and log.
+- Each run records the hash of its job, the versions of Cronthing and the agent, runner, attempt, start, end, exit code and log.
 
 ### When something goes wrong
 

@@ -16,7 +16,7 @@ main() {
   case $(uname -s) in
     Linux) os=linux ;;
     Darwin) os=darwin ;;
-    *) fail 'cronthing runs on Linux, macOS and WSL' ;;
+    *) fail 'Cronthing runs on Linux, macOS and WSL' ;;
   esac
   case $(uname -m) in
     x86_64) arch=x64 ;;
@@ -36,7 +36,7 @@ main() {
   expected=$(sed -n "s/^\([0-9a-f]\{64\}\)  $name\$/\1/p" "$temp/SHA256SUMS")
   [ -n "$expected" ] || fail "the newest release has no $name"
   if [ -f "$dir/cronthing" ] && [ "$(sum "$dir/cronthing")" = "$expected" ]; then
-    echo "cronthing $("$dir/cronthing" version) is already the newest version"
+    echo "Cronthing $("$dir/cronthing" version) is already the newest version"
     return
   fi
 
@@ -48,7 +48,7 @@ main() {
   [ ! -e "$dir/cronthing" ] || replaced=yes
   mv -f "$temp/cronthing" "$dir/cronthing"
 
-  echo "installed cronthing $version in $dir"
+  echo "installed Cronthing $version in $dir"
   [ -z "$replaced" ] || echo 'restart cronthing serve and cronthing runner on this machine to use it'
   [ "$(command -v cronthing)" = "$dir/cronthing" ] || echo "put $dir first on your PATH to run it as cronthing"
 }

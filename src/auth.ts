@@ -12,7 +12,7 @@ import { username } from 'better-auth/plugins/username'
 import { z } from 'zod'
 
 export const OWNER_EMAIL = 'owner@cronthing.invalid'
-export const OWNER_NAME = 'cronthing owner'
+export const OWNER_NAME = 'Cronthing owner'
 export const LINK_SPENT = 'this link has expired or been used, run cronthing owner setup or cronthing owner link again'
 export const SESSION_HOURS = 12
 
@@ -63,7 +63,7 @@ export function createHubAuth(options: HubAuthOptions) {
   )
 
   return betterAuth({
-    appName: 'cronthing',
+    appName: 'Cronthing',
     advanced: { cookiePrefix: 'cronthing' },
     baseURL: baseUrl,
     secret,
@@ -77,7 +77,7 @@ export function createHubAuth(options: HubAuthOptions) {
       username(),
       passkey({
         rpID: hostname,
-        rpName: 'cronthing',
+        rpName: 'Cronthing',
         origin,
         authenticatorSelection: { residentKey: 'required' },
         registration: {

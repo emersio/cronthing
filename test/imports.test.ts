@@ -208,7 +208,7 @@ test('claude-desktop: reads tasks one folder down, cron as is, one-time as its n
   ])
   assert.deepEqual(leftOut.map(({ name, why }) => [name, why]), [
     ['manual', 'it has no schedule and is started only by hand'],
-    ['odd', 'cronthing cannot read its schedule 0 9 L * *'],
+    ['odd', 'Cronthing cannot read its schedule 0 9 L * *'],
   ])
 })
 
@@ -516,7 +516,7 @@ test('import edit prints a Claude task as a job file that cronthing add accepts'
   })
 })
 
-test('import edit leaves schedule and adapter empty when cronthing cannot fill them, so add refuses the file', async () => {
+test('import edit leaves schedule and adapter empty when Cronthing cannot fill them, so add refuses the file', async () => {
   const folder = hermesHome([
     hermesJob({
       id: 'h2',
@@ -530,7 +530,7 @@ test('import edit leaves schedule and adapter empty when cronthing cannot fill t
   const text = await takeoverFile([{ platform: 'hermes', from: folder, key: KEY, added: ADDED }], mirrorId('hermes', KEY, 'h2'))
   assert.match(text, /\n# Not carried over: the model big, the skills notes, delivery to telegram\.\n/)
   assert.match(text, /\n# Its schedule there is every 45m, which has no cron equivalent: fill in schedule\.\n/)
-  assert.match(text, /\n# cronthing cannot run hermes: set run\.adapter to claude-code, codex or shell\.\n/)
+  assert.match(text, /\n# Cronthing cannot run hermes: set run\.adapter to claude-code, codex or shell\.\n/)
   assert.match(text, /\nprompt: the hidden prompt\n|\n {2}prompt: the hidden prompt\n/)
   assert.throws(() => parseSpec(parseYaml(text)), /schedule: cron expression needs five fields.*run\.adapter/)
   await assert.rejects(takeoverFile([{ platform: 'hermes', from: folder, key: KEY, added: ADDED }], 'hermes-00000000'), /no imported job/)

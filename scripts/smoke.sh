@@ -114,7 +114,7 @@ check 'health answers' prints '"ok"' get /api/health
 check 'owner setup prints a link' eval 'cronthing owner setup password | grep "^http" >owner.out'
 check 'the link opens the setup page' prints "Set the owner's password" curl -sSf --max-time 5 "$(cat owner.out)"
 rm owner.out
-check 'the sign-in page is served' prints 'Sign in to cronthing' get /login
+check 'the sign-in page is served' prints 'Sign in to Cronthing' get /login
 check 'the page is closed before signing in' eval '! get /api/runners 2>/dev/null'
 check 'owner link prints a link' eval 'cronthing owner link | sed -n "s/.*token=//p" >owner.out && [ -s owner.out ]'
 check 'the link signs in' eval 'curl -sSf --max-time 5 -c cookies -H "content-type: application/json" -d "{\"token\":\"$(cat owner.out)\"}" "$url/api/auth/owner/link" | grep -q ok'
@@ -137,7 +137,7 @@ check 'the log names the child' [ -n "$sleeper" ]
 check 'the timeout fails the run' prints 'timed out after 2 s' get /api/jobs/slow
 check 'the child is dead' gone "$sleeper"
 
-check 'the page is served' prints '<title>cronthing</title>' get /
+check 'the page is served' prints '<title>Cronthing</title>' get /
 check 'the manifest is served' prints '"display":"standalone"' get /manifest.webmanifest
 check 'the calendar feed lists a job' prints 'SUMMARY:Smoke hello' get /calendar.ics
 

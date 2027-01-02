@@ -78,7 +78,7 @@ export const claudeDesktop: Reader = {
           try {
             parseCron(task.cronExpression)
           } catch {
-            reading.leftOut.push({ originalId, name, why: `cronthing cannot read its schedule ${task.cronExpression}` })
+            reading.leftOut.push({ originalId, name, why: `Cronthing cannot read its schedule ${task.cronExpression}` })
             continue
           }
           reading.jobs.push({ originalId, name, enabled: task.enabled, schedule: { cron: task.cronExpression } })

@@ -205,7 +205,7 @@ async function besideAnotherJob() {
 }
 
 const observed = seen({ id: 'inbox', schedule: '0 * * * *' })
-const ownRun = `inbox at ${iso(HOUR)} is cronthing's own run, a report cannot replace it`
+const ownRun = `inbox at ${iso(HOUR)} is Cronthing's own run, a report cannot replace it`
 
 for (const ending of ['completes', 'expires']) {
   test(`a report cannot take the place of a leased run that later ${ending}`, async () => {
