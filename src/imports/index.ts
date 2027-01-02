@@ -74,7 +74,7 @@ export async function takeoverFile(sources: Source[], jobId: string): Promise<st
       full.leftBehind.length > 0 ? `Not carried over: ${full.leftBehind.join(', ')}.` : undefined,
       `After cronthing add, switch the original off in ${platform}, or both run.`,
       cron ? undefined : `Its schedule there is ${full.schedule}, which has no cron equivalent: fill in schedule.`,
-      full.adapter ? undefined : `cronthing cannot run ${platform}: set run.adapter to claude-code, codex or shell.`,
+      full.adapter ? undefined : `Cronthing cannot run ${platform}: set run.adapter to claude-code, codex or shell.`,
       'run.access is read-only. A job that changes files needs workspace.',
       'labels: [local] keeps it on the runner next to the app, where its folder is.',
     ]

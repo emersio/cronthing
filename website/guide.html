@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to use cronthing</title>
-<meta name="description" content="Install cronthing, write jobs, read the calendar, add machines and fix what goes wrong.">
+<title>How to use Cronthing</title>
+<meta name="description" content="Install Cronthing, write jobs, read the calendar, add machines and fix what goes wrong.">
 <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1330" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="images/icon-32.png">
@@ -86,14 +86,14 @@ footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line);
 <a class="skip" href="#main">Skip to the guide</a>
 <div class="frame">
 <aside id="side">
-  <a class="brand" href="index.html" aria-label="cronthing, home"><svg viewBox="6 4 52 56.5" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 30a26 26 0 0 1 52 0v12a10 10 0 0 1-8 9.8V56a4.5 4.5 0 0 1-9 0V52H23v4a4.5 4.5 0 0 1-9 0V51.8A10 10 0 0 1 6 42ZM47 28a15 15 0 1 0-30 0a15 15 0 1 0 30 0Z"/><path d="M32 19V28.5H39" fill="none" stroke="#b85c00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>cronthing</a>
+  <a class="brand" href="index.html" aria-label="Cronthing, home"><svg viewBox="6 4 52 56.5" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 30a26 26 0 0 1 52 0v12a10 10 0 0 1-8 9.8V56a4.5 4.5 0 0 1-9 0V52H23v4a4.5 4.5 0 0 1-9 0V51.8A10 10 0 0 1 6 42ZM47 28a15 15 0 1 0-30 0a15 15 0 1 0 30 0Z"/><path d="M32 19V28.5H39" fill="none" stroke="#b85c00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>cronthing</a>
   <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
   <div class="find"><label for="find">Find in this guide</label><input id="find" type="search" placeholder="timeout, secrets, proxy" autocomplete="off"><p id="found" role="status"></p></div>
   <nav id="nav" aria-label="Contents"></nav>
 </aside>
 <main id="main" tabindex="-1">
-<h1>How to use cronthing</h1>
-<p>cronthing runs jobs at set times on your own machines, with Claude Code, Codex or a shell command, and shows every planned time and every run on a calendar. The first five sections take you from nothing to a running job. The rest you can read when you need it.</p>
+<h1>How to use Cronthing</h1>
+<p>Cronthing runs jobs at set times on your own machines, with Claude Code, Codex or a shell command, and shows every planned time and every run on a calendar. The first five sections take you from nothing to a running job. The rest you can read when you need it.</p>
 <section id="how-it-fits-together" data-group="Start"><h2>How it fits together</h2>
 <p>There are two parts. The <strong>hub</strong> keeps the schedule, the history and the calendar page. A <strong>runner</strong> executes jobs on a machine. The hub starts with a runner of its own, so one computer is enough. You can add runners on other computers later.</p>
 <div class="scroll"><svg class="map" viewBox="0 0 860 230" role="img" aria-label="Job files, agents and other apps feed the hub. The hub gives work to its own runner and to remote runners, and shows the calendar.">
@@ -101,17 +101,17 @@ footer { margin-top: 90px; padding-top: 20px; border-top: 1px solid var(--line);
 <rect x="296" y="76" width="176" height="78" rx="14" fill="#ffc46b"/><text x="384" y="111" text-anchor="middle" style="fill:#1b1330">Hub</text><text x="384" y="134" text-anchor="middle" style="fill:#1b1330;font-weight:400">decides when</text>
 <text x="0" y="44">Your job files</text><text class="n" x="0" y="64">cronthing add</text><text x="0" y="111">Agent apps</text><text class="n" x="0" y="131">over MCP, once approved</text><text x="0" y="178">Hermes, Claude Code</text><text class="n" x="0" y="198">desktop, read only</text>
 <text x="652" y="44">Its own runner</text><text class="n" x="652" y="64">label local</text><text x="652" y="111">Remote runners</text><text class="n" x="652" y="131">ask for work over HTTPS</text><text x="652" y="178">The calendar</text><text class="n" x="652" y="198">localhost:4270</text></svg></div>
-<p>The hub keeps its database and logs in <code>~/.cronthing</code>, and listens on port 4270 of the loopback addresses <code>127.0.0.1</code> and <code>::1</code>. cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.</p>
+<p>The hub keeps its database and logs in <code>~/.cronthing</code>, and listens on port 4270 of the loopback addresses <code>127.0.0.1</code> and <code>::1</code>. Cronthing sends nothing to a service of its own. The agents you run still talk to their own providers.</p>
 </section>
 
-<section id="install-cronthing" data-group="Start"><h2>Install cronthing</h2>
+<section id="install-cronthing" data-group="Start"><h2>Install Cronthing</h2>
 <p>On Linux or WSL, on an x64 or arm64 machine, or on a Mac with Apple silicon:</p>
 <pre class="wrap">curl -fsSL https://github.com/emersio/cronthing/releases/latest/download/install.sh | sh</pre>
-<p>This puts one file, <code>cronthing</code>, in <code>~/.local/bin</code>. It needs neither Node nor <code>sudo</code>. If that folder is not first on your <code>PATH</code>, the installer says so and leaves your shell files alone. To install somewhere else, set <code>CRONTHING_INSTALL_DIR</code>. cronthing does not run on Windows itself. There is no build for Alpine and other musl systems, or for Intel Macs.</p>
+<p>This puts one file, <code>cronthing</code>, in <code>~/.local/bin</code>. It needs neither Node nor <code>sudo</code>. If that folder is not first on your <code>PATH</code>, the installer says so and leaves your shell files alone. To install somewhere else, set <code>CRONTHING_INSTALL_DIR</code>. Cronthing does not run on Windows itself. There is no build for Alpine and other musl systems, or for Intel Macs.</p>
 <p>To run agent jobs, <code>claude</code> or <code>codex</code> must be installed and signed in on the machine that runs them.</p>
 <h3 id="update">Update</h3>
 <pre>cronthing update</pre>
-<p>Then restart <code>cronthing serve</code> and your remote runners. Update the hub&#39;s computer first, then the runners. cronthing never looks for updates by itself.</p>
+<p>Then restart <code>cronthing serve</code> and your remote runners. Update the hub&#39;s computer first, then the runners. Cronthing never looks for updates by itself.</p>
 </section>
 
 <section id="run-your-first-job" data-group="Start"><h2>Run your first job</h2>
@@ -147,7 +147,7 @@ hello from Linux</pre>
 <p>Jobs run only while <code>cronthing serve</code> is running. Closing its terminal stops the hub and the runs it is executing, even under <code>nohup</code>. Use the service manager of your system, on a computer that stays awake.</p>
 <p>On Linux, and on WSL with systemd, save this as <code>~/.config/systemd/user/cronthing.service</code>:</p>
 <pre>[Unit]
-Description=cronthing hub
+Description=Cronthing hub
 
 [Service]
 ExecStart=/bin/bash -lc "exec cronthing serve"
@@ -313,7 +313,7 @@ run:
 
 <section id="change-pause-or-stop-a-job" data-group="Jobs"><h2>Change, pause or stop a job</h2>
 <p>Edit the file and add it again. A file with an <code>id</code> that exists replaces the whole job, so keep your job files.</p>
-<p>To pause a job, set <code>enabled: false</code> and add it. Its waiting runs are discarded and do not come back, an active run finishes, and <code>cronthing run</code> still works. Set it back to <code>true</code> to resume. There is no command that deletes a job, and cronthing never deletes history or logs. An agent&#39;s report for an <code>observe</code> job can replace an earlier report for the same time. It cannot replace how a run ended once cronthing has read that from the app that ran it.</p>
+<p>To pause a job, set <code>enabled: false</code> and add it. Its waiting runs are discarded and do not come back, an active run finishes, and <code>cronthing run</code> still works. Set it back to <code>true</code> to resume. There is no command that deletes a job, and Cronthing never deletes history or logs. An agent&#39;s report for an <code>observe</code> job can replace an earlier report for the same time. It cannot replace how a run ended once Cronthing has read that from the app that ran it.</p>
 </section>
 
 <section id="read-the-calendar" data-group="The calendar"><h2>Read the calendar</h2>
@@ -364,7 +364,7 @@ run:
 </section>
 
 <section id="look-into-a-run" data-group="The calendar"><h2>Look into a run</h2>
-<p>Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job&#39;s recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code. For a run that cronthing did not make, Origin names the agent app that reported it, or says that cronthing read it from the app that ran it.</p>
+<p>Click an entry. A panel shows how the run ended, its summary, its log, each attempt, and the job&#39;s recent runs. Under Details you find the runner, the agent and its version, the model when the agent reports one, and the exit code. For a run that Cronthing did not make, Origin names the agent app that reported it, or says that Cronthing read it from the app that ran it.</p>
 <figure><img src="images/run-failed.webp" width="2160" height="1350" alt="A failed run opened from the calendar, with its reason and its log" loading="lazy"><figcaption>A failed run. The log says what to do: sign Codex in on that machine.</figcaption></figure>
 <p>In the terminal, <code>cronthing logs &lt;job-id&gt;</code> prints the log of the latest run. Add <code>--occurrence &lt;time&gt;</code> for an earlier one. For a run that waits, it says why.</p>
 </section>
@@ -383,7 +383,7 @@ run:
 <p>On the hub, create a token:</p>
 <pre>cronthing runner pair laptop --labels laptop</pre>
 <p><code>--labels a,b</code> sets several labels.</p>
-<p>On the other machine, install cronthing, paste the <code>export CRONTHING_RUNNER_TOKEN=…</code> line that was printed, and start the runner:</p>
+<p>On the other machine, install Cronthing, paste the <code>export CRONTHING_RUNNER_TOKEN=…</code> line that was printed, and start the runner:</p>
 <pre>cronthing runner --hub https://cron.example.com</pre>
 <p><code>CRONTHING_HUB</code> can stand in for <code>--hub</code>, and <code>--labels a,b</code> here replaces the labels set at pairing. <code>--token</code> works too, but other users of that machine can see it.</p>
 <p>A job with this line in its <code>run</code> block now runs there:</p>
@@ -423,7 +423,7 @@ run:
 </section>
 
 <section id="let-agents-see-and-add-jobs" data-group="Agents and other apps"><h2>Let agents see and add jobs</h2>
-<p>The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to cronthing. An app gets only the hub&#39;s address. Be <a href="#open-the-calendar">signed in</a> in your browser first, or have a password or passkey set, then connect the app:</p>
+<p>The hub is an MCP server. An agent app can tell you what is scheduled, and hand a recurring task to Cronthing. An app gets only the hub&#39;s address. Be <a href="#open-the-calendar">signed in</a> in your browser first, or have a password or passkey set, then connect the app:</p>
 <h3 id="claude-code">Claude Code</h3>
 <pre>claude mcp add --transport http --scope user cronthing http://localhost:4270/mcp
 claude mcp login cronthing</pre>
@@ -488,17 +488,17 @@ claude mcp login cronthing</pre>
 </tr>
 <tr>
 <td>Report runs of <code>observe</code> jobs, under its name</td>
-<td>Change how a run ended once cronthing has read that from the app that ran it</td>
+<td>Change how a run ended once Cronthing has read that from the app that ran it</td>
 </tr>
 </tbody></table></div>
-<p>Agents can read the schedule of every job, and how its runs ended, with the exit code. They get the agent&#39;s summary of a run only when you added the job, and the summary an app reported for an <code>observe</code> job. No tool returns a log, the prompt of a job you added, the output of a shell job, or the summary of a run that cronthing made for a job an agent added. You read that summary in the calendar or with <code>cronthing logs</code>. It stays withheld for those runs when you later add a job with the same id. A run made by cronthing 0.2.0 has no summary in the tools either, whoever added its job. Tools do return a job&#39;s adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.</p>
+<p>Agents can read the schedule of every job, and how its runs ended, with the exit code. They get the agent&#39;s summary of a run only when you added the job, and the summary an app reported for an <code>observe</code> job. No tool returns a log, the prompt of a job you added, the output of a shell job, or the summary of a run that Cronthing made for a job an agent added. You read that summary in the calendar or with <code>cronthing logs</code>. It stays withheld for those runs when you later add a job with the same id. A run made by Cronthing 0.2.0 has no summary in the tools either, whoever added its job. Tools do return a job&#39;s adapter, whether it is on, and why a run failed or waits, which can name its folder, labels, secrets and timeout.</p>
 <p class="note">A job an agent added still reads files where it runs: with Claude Code those in the folder the app chose, with Codex any file you can read, <code>secrets.env</code> included. The tools tell the app whether each run ended ok and when, not what the agent said. Through many runs an app could still learn a little about a file that way, and you see each of those runs on the calendar. Approve only apps you trust to add jobs.</p>
 <p>To teach an agent when to use the tools, copy <a href="https://github.com/emersio/cronthing/blob/main/plugins/skill/SKILL.md">SKILL.md</a> to <code>~/.claude/skills/cronthing/SKILL.md</code> for Claude Code, or to <code>~/.agents/skills/cronthing/SKILL.md</code> for Codex.</p>
 <p><code>cronthing agents</code> lists the apps you approved, each with the address of the document its name comes from, or <code>self-registered</code>. <code>cronthing agent revoke &lt;id&gt;</code> ends an app&#39;s access at its next request, and it has to be approved again. Claude Code, Codex and other apps named by a document count as one app on all your computers, so revoking one ends its access on every computer. A new owner login does not end it.</p>
 </section>
 
 <section id="show-jobs-from-other-apps" data-group="Agents and other apps"><h2>Show jobs from other apps</h2>
-<p>cronthing can show the scheduled jobs of Hermes and Claude Code desktop next to its own. The app keeps running them. cronthing only reads its files and never changes them or starts a job. On the computer with the apps:</p>
+<p>Cronthing can show the scheduled jobs of Hermes and Claude Code desktop next to its own. The app keeps running them. Cronthing only reads its files and never changes them or starts a job. On the computer with the apps:</p>
 <pre>cronthing import add hermes
 cronthing import add claude-desktop --from &lt;the app's data folder&gt;
 cronthing import list</pre>
@@ -522,24 +522,24 @@ cronthing import list</pre>
 <td>Claude Code desktop</td>
 <td><code>claude-code-sessions/*/*/scheduled-tasks.json</code>, in the folder or one folder below it</td>
 <td>None, use <code>--from</code></td>
-<td>Only when you ask a Claude session in that app, with cronthing&#39;s MCP server and skill, to report them</td>
+<td>Only when you ask a Claude session in that app, with Cronthing&#39;s MCP server and skill, to report them</td>
 </tr>
 </tbody></table></div>
 <p>In WSL, an app installed on Windows keeps its data on the Windows side. Use <code>--from</code> with that folder as WSL sees it, below <code>/mnt</code>.</p>
-<p>A schedule that cronthing&#39;s cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A Claude Code desktop task whose cron schedule cronthing cannot read is not shown; <code>cronthing import list</code> says why. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.</p>
+<p>A schedule that Cronthing&#39;s cron accepts is shown as it is. For any other schedule, such as an interval, a one-time job or a limited number of runs, the calendar shows only the next run the app has worked out. A Claude Code desktop task whose cron schedule Cronthing cannot read is not shown; <code>cronthing import list</code> says why. A cron schedule without a time zone of its own is read in the zone of the computer with the apps.</p>
 <p>An imported job is an <code>observe</code> job with its app as platform. Its id is the platform and a code made from the app&#39;s own id for it, so it stays when the job is renamed. It follows its original&#39;s name, schedule and on or off state. When the original is deleted, the job is marked as removed and keeps its history. When the app&#39;s files are missing or not in the expected format, the jobs stay as they were and <code>cronthing runners</code> and the page show the problem.</p>
-<p>How a run ended, as cronthing read it from Hermes, stands. An agent&#39;s report can add a summary to such a run, not change how it ended. When an agent reported a run before cronthing read it, what cronthing reads replaces how it ended and keeps the summary.</p>
+<p>How a run ended, as Cronthing read it from Hermes, stands. An agent&#39;s report can add a summary to such a run, not change how it ended. When an agent reported a run before Cronthing read it, what Cronthing reads replaces how it ended and keeps the summary.</p>
 <h3 id="another-scheduler-of-your-own">Another scheduler of your own</h3>
-<p>Any platform can report to cronthing. Add a job with <code>mode: observe</code> and a <code>platform</code> name, without a <code>run</code> block, and let its agent call the <code>report_run</code> tool when it is done. Each report is recorded with the agent app that made it.</p>
+<p>Any platform can report to Cronthing. Add a job with <code>mode: observe</code> and a <code>platform</code> name, without a <code>run</code> block, and let its agent call the <code>report_run</code> tool when it is done. Each report is recorded with the agent app that made it.</p>
 </section>
 
 <section id="take-over-a-job-from-another-app" data-group="Agents and other apps"><h2>Take over a job from another app</h2>
 <p>Print the imported job as a file on the computer with the app, change what you need, and add it on the hub&#39;s computer. <code>cronthing import list</code> shows the ids.</p>
 <pre>cronthing import edit claude-desktop-3f9a1c22 &gt; weekly-notes.yaml
 cronthing add weekly-notes.yaml</pre>
-<p>The job keeps its id and its history, and the app&#39;s later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has <code>labels: [local]</code>, the label of the hub&#39;s own runner, and <code>read-only</code> access. If the app sits beside a remote runner, change the label to one of that runner&#39;s, or the job runs on the hub&#39;s computer. When the original has no cron schedule, or comes from an app whose agent cronthing cannot run, <code>schedule</code> or <code>run.adapter</code> is empty, and <code>cronthing add</code> refuses the file until you fill it in.</p>
+<p>The job keeps its id and its history, and the app&#39;s later changes no longer overwrite it. Comments at the top of the file name what does not carry over, such as a model or permission mode chosen in the app. The file has <code>labels: [local]</code>, the label of the hub&#39;s own runner, and <code>read-only</code> access. If the app sits beside a remote runner, change the label to one of that runner&#39;s, or the job runs on the hub&#39;s computer. When the original has no cron schedule, or comes from an app whose agent Cronthing cannot run, <code>schedule</code> or <code>run.adapter</code> is empty, and <code>cronthing add</code> refuses the file until you fill it in.</p>
 <p>The job runs with the agent installed next to the runner: in WSL, that is the Claude Code or Codex installed in WSL, with its own sign-in and settings.</p>
-<p class="note">Then switch the original off in its app. cronthing cannot do that, and until you do, both run, and <code>cronthing add</code>, <code>cronthing list</code> and the job&#39;s page warn about it.</p>
+<p class="note">Then switch the original off in its app. Cronthing cannot do that, and until you do, both run, and <code>cronthing add</code>, <code>cronthing list</code> and the job&#39;s page warn about it.</p>
 </section>
 
 <section id="job-file" data-group="Reference"><h2>Job file</h2>
@@ -574,7 +574,7 @@ cronthing add weekly-notes.yaml</pre>
 <tr>
 <td><code>mode</code></td>
 <td>required</td>
-<td><code>trigger</code>: cronthing runs the job. <code>observe</code>: another platform runs it and reports</td>
+<td><code>trigger</code>: Cronthing runs the job. <code>observe</code>: another platform runs it and reports</td>
 </tr>
 <tr>
 <td><code>platform</code></td>
@@ -834,7 +834,7 @@ cronthing add weekly-notes.yaml</pre>
 <li>While the hub is up, every due time is queued. When a runner disappears, the run is offered again until its attempts are used up, then recorded as failed.</li>
 <li>A run is killed at its timeout with the processes it started. A process escapes if it moved to another process group or runs as another user, for example through <code>sudo</code>.</li>
 <li>A runner loses its run when the hub hears nothing from it for 60 seconds. Two unanswered heartbeats in a row are enough.</li>
-<li>Each run records the hash of its job, the versions of cronthing and the agent, runner, attempt, start, end, exit code and log.</li>
+<li>Each run records the hash of its job, the versions of Cronthing and the agent, runner, attempt, start, end, exit code and log.</li>
 </ul>
 </section>
 
@@ -920,7 +920,7 @@ npm link</pre>
 npm run build:binary</pre>
 <p>This writes <code>dist/cronthing</code>, one file of about 110 MB that needs neither Node nor this repository. It takes the same commands and reads the same data as the version that runs on Node.</p>
 </section>
-<footer>cronthing is licensed under the GNU Affero General Public License, version 3 only. <nav aria-label="Legal and feedback"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></nav></footer>
+<footer>Cronthing is licensed under the GNU Affero General Public License, version 3 only. <nav aria-label="Legal and feedback"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></nav></footer>
 </main>
 </div>
 <script>

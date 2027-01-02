@@ -55,13 +55,13 @@ async function withVersion1() {
   return home
 }
 
-test('a first install puts cronthing in ~/.local/bin', async () => {
+test('a first install puts Cronthing in ~/.local/bin', async () => {
   const home = tempDir()
   const { code, output } = await install(home, (await release(build(binary('1.0.0')))).url)
   assert.equal(code, 0, output)
   assert.equal(versionOf(home), '1.0.0\n')
   assert.deepEqual(readdirSync(join(home, '.local/bin')), ['cronthing'])
-  assert.match(output, /installed cronthing 1\.0\.0/)
+  assert.match(output, /installed Cronthing 1\.0\.0/)
   assert.doesNotMatch(output, /restart/)
 })
 
@@ -79,7 +79,7 @@ test('the newest version is not downloaded again', async () => {
   await install(home, url)
   const { code, output } = await install(home, url)
   assert.equal(code, 0, output)
-  assert.match(output, /cronthing 1\.0\.0 is already the newest version/)
+  assert.match(output, /Cronthing 1\.0\.0 is already the newest version/)
   assert.deepEqual(requests, ['SHA256SUMS', NAME, 'SHA256SUMS'])
 })
 
@@ -155,7 +155,7 @@ test('another system is refused', async () => {
     assert.equal(existsSync(join(home, '.local')), false)
     return output
   }
-  assert.match(await refused('MINGW64_NT-10.0-26100', 'x86_64'), /cronthing runs on Linux, macOS and WSL/)
+  assert.match(await refused('MINGW64_NT-10.0-26100', 'x86_64'), /Cronthing runs on Linux, macOS and WSL/)
   assert.match(await refused('Linux', 'riscv64'), /there is no build for riscv64/)
   assert.deepEqual(requests, [])
 })
@@ -179,7 +179,7 @@ test('a folder that is not on PATH is named', async () => {
   assert.doesNotMatch(output, /first on your PATH/)
 })
 
-test('an older cronthing first on PATH is named', async () => {
+test('an older Cronthing first on PATH is named', async () => {
   const home = tempDir()
   const older = tempDir()
   writeFileSync(join(older, 'cronthing'), binary('0.1.0'))

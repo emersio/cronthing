@@ -151,8 +151,8 @@ test('the page can be installed: its manifest names icons the hub serves', async
   const { icons, ...manifest } = await response.json()
   assert.deepEqual(manifest, {
     id: '/',
-    name: 'cronthing',
-    short_name: 'cronthing',
+    name: 'Cronthing',
+    short_name: 'Cronthing',
     start_url: '/',
     display: 'standalone',
     theme_color: '#edf3fc',

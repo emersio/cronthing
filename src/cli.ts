@@ -147,7 +147,7 @@ async function serve(args: string[]): Promise<void> {
       concurrency,
     })
   }
-  console.log(`cronthing is serving on ${url}`)
+  console.log(`Cronthing is serving on ${url}`)
 
   await stopped
   stopScheduler()
@@ -186,7 +186,7 @@ async function runner(args: string[]): Promise<void> {
     concurrency,
   })
   const ended = Promise.race([stopSignal(), api.refused])
-  console.log(`cronthing runner is connected to ${values.hub}`)
+  console.log(`Cronthing runner is connected to ${values.hub}`)
   const refusal = await ended
   await running.stop()
   if (refusal) throw refusal

@@ -31,7 +31,7 @@ function renderDrawer() {
   $('job-name').textContent = ready?.name ?? summary?.name ?? route.job
   show($('job-facts'), [ready?.spec, ready?.mirror, known.plan?.colors], () => ready && [
     platformLabel(ready.spec.platform),
-    el('span', null, ready.spec.mode === 'observe' ? 'its own platform runs it' : 'run by cronthing'),
+    el('span', null, ready.spec.mode === 'observe' ? 'its own platform runs it' : 'run by Cronthing'),
     !ready.spec.enabled && el('span', null, stoppedBy(ready)),
     el('span', null, zoneNote()),
   ])

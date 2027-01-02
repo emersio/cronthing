@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>cronthing: put your agents on a clock</title>
-<meta name="description" content="cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.">
+<title>Cronthing: put your agents on a clock</title>
+<meta name="description" content="Cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.">
 <meta name="theme-color" content="#0a1330">
 <link rel="icon" type="image/png" href="images/icon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -143,8 +143,8 @@ footer span { margin-right: auto; }
   </header>
   <div class="pitch">
     <h1><span>Put your agents</span><span>on a <svg class="clock" viewBox="6 4 52 56.5" role="img" aria-label="clock"><path fill="currentColor" fill-rule="evenodd" d="M6 30a26 26 0 0 1 52 0v12a10 10 0 0 1-8 9.8V56a4.5 4.5 0 0 1-9 0V52H23v4a4.5 4.5 0 0 1-9 0V51.8A10 10 0 0 1 6 42ZM49 28a17 17 0 1 0-34 0a17 17 0 1 0 34 0Z"/><g stroke="currentColor" stroke-width="4.6" stroke-linecap="round"><path id="hour" d="M32 28V20.5"/><path id="minute" d="M32 28V15.5" stroke-width="3.4"/></g></svg></span></h1>
-    <p>cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.</p>
-    <a class="go" href="#start">Install cronthing</a>
+    <p>Cronthing puts your agents on one schedule. It runs their jobs on your own machines, shows jobs your other agent apps already run, and puts it all in the calendar app you already use.</p>
+    <a class="go" href="#start">Install Cronthing</a>
   </div>
   <div class="day">
     <output id="now" for="time"></output>
@@ -172,7 +172,7 @@ footer span { margin-right: auto; }
   <fieldset class="segments" id="layout" aria-label="Calendar layout">
     <label><input type="radio" name="l" value="grid" checked><span>Grid</span></label><label><input type="radio" name="l" value="timetable"><span>Timetable</span></label><label><input type="radio" name="l" value="ledger"><span>Ledger</span></label>
   </fieldset></div>
-  <div class="shot"><img id="shot" src="images/calendar-grid.webp" width="2160" height="1350" loading="lazy" alt="The cronthing calendar with a week of jobs in the grid layout"></div>
+  <div class="shot"><img id="shot" src="images/calendar-grid.webp" width="2160" height="1350" loading="lazy" alt="The Cronthing calendar with a week of jobs in the grid layout"></div>
 </div></section>
 
 <section class="own" id="own"><div class="wrap">
@@ -213,12 +213,12 @@ footer span { margin-right: auto; }
 <section class="start" id="start"><div class="wrap">
   <div>
     <h2>Up and running tonight</h2>
-    <p>One command installs one file on Linux, macOS or WSL. The database and logs stay on your machine, and cronthing sends nothing to a service of its own.</p>
+    <p>One command installs one file on Linux, macOS or WSL. The database and logs stay on your machine, and Cronthing sends nothing to a service of its own.</p>
     <p><a href="guide.html#run-your-first-job">Then run your first job</a></p>
   </div>
   <div class="file get"><pre id="command" tabindex="0" aria-label="Install command">curl -fsSL https://github.com/<wbr>emersio/<wbr>cronthing/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh | sh</pre><button class="go" id="copy" type="button">Copy the command</button></div>
 </div></section>
-<footer><span>cronthing is free software under the AGPL-3.0.</span><a href="guide.html">Guide</a><a href="guide.html#commands">Commands</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></footer>
+<footer><span>Cronthing is free software under the AGPL-3.0.</span><a href="guide.html">Guide</a><a href="guide.html#commands">Commands</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="feedback/">Send feedback</a></footer>
 
 <script>
 const $ = (id) => document.getElementById(id)
@@ -301,7 +301,7 @@ file('claude-code')
 $('adapter').addEventListener('change', (e) => file(e.target.value))
 $('layout').addEventListener('change', (e) => {
   $('shot').src = `images/calendar-${e.target.value}.webp`
-  $('shot').alt = `The cronthing calendar with a week of jobs in the ${e.target.value} layout`
+  $('shot').alt = `The Cronthing calendar with a week of jobs in the ${e.target.value} layout`
 })
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const SPEED = 20, LEASE = 60, SAFE = 40, RUN = 75, GAP = 180, TRIES = 3

@@ -34,8 +34,8 @@ export const pageHeaders = htmlHeaders([script], style)
 
 const manifest = {
   id: '/',
-  name: 'cronthing',
-  short_name: 'cronthing',
+  name: 'Cronthing',
+  short_name: 'Cronthing',
   start_url: '/',
   display: 'standalone',
   theme_color: paper.light,
@@ -62,7 +62,7 @@ export const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>cronthing</title>
+<title>Cronthing</title>
 ${themeHead}
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">

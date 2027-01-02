@@ -1,8 +1,8 @@
-# cronthing
+# Cronthing
 
 > A free, open-source scheduler for AI agents that runs on your own machines and shows every job in your calendar app.
 
-A hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. Any other agent with a command line runs as a shell job. Scheduled jobs from Hermes and Claude Code desktop can appear beside your own. The calendar page shows every planned time and every run with its log, and agent apps can list and add jobs over MCP once you approve them. The database and logs stay on the hub's computer, and cronthing sends nothing to a service of its own.
+A hub decides when each job is due, and runners on your machines execute it with Claude Code, Codex or a shell command. Any other agent with a command line runs as a shell job. Scheduled jobs from Hermes and Claude Code desktop can appear beside your own. The calendar page shows every planned time and every run with its log, and agent apps can list and add jobs over MCP once you approve them. The database and logs stay on the hub's computer, and Cronthing sends nothing to a service of its own.
 
 License: AGPL-3.0-only.
 

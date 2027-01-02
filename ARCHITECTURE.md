@@ -1,6 +1,6 @@
 # Architecture
 
-cronthing is one TypeScript program, started as `cronthing serve` for the hub or `cronthing runner` for a remote runner.
+Cronthing is one TypeScript program, started as `cronthing serve` for the hub or `cronthing runner` for a remote runner.
 The hub holds the schedule, the history and the calendar page in one SQLite database. Runners ask the hub for work and
 execute it. The hub starts a runner of its own in the same process, which calls the same API without HTTP.
 

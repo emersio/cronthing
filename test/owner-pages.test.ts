@@ -42,7 +42,7 @@ async function passkeyStatus(visit: Browser, key: Passkey): Promise<number> {
 test('the owner pages cannot be framed and run only their own script', async () => {
   const hub = await startHub()
   const pages = {
-    '/login': ['Sign in to cronthing', 'Sign in'],
+    '/login': ['Sign in to Cronthing', 'Sign in'],
     [`/owner/setup?token=${setupLink(hub, 'password')}`]: ["Set the owner's password", "Set the owner's password"],
   }
   for (const [path, [title, heading]] of Object.entries(pages)) {

@@ -231,7 +231,7 @@ ${script ? `<script>${script}</script>\n` : ''}</body>
 const notice = '<p id="notice" class="notice" role="alert"></p>'
 
 export const loginPage = ownerPage({
-  title: 'Sign in to cronthing',
+  title: 'Sign in to Cronthing',
   heading: 'Sign in',
   large: true,
   body: `${notice}
@@ -257,7 +257,7 @@ const setupBodies: Record<LoginKind, string> = {
 }
 
 const linkPage = ownerPage({
-  title: 'Sign in to cronthing',
+  title: 'Sign in to Cronthing',
   heading: 'Sign in',
   large: true,
   body: `${notice}
@@ -300,7 +300,7 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (letter) => `&#${l
 const ABILITIES = [
   'See every job, its schedule and how its runs ended, with the summaries of jobs you added',
   'Add read-only jobs for Claude Code and Codex, in any folder',
-  'Start any job cronthing runs, yours included',
+  'Start any job Cronthing runs, yours included',
   'Report runs of jobs that other platforms run, under its name',
 ]
 

@@ -1,6 +1,6 @@
 {
-  "name": "cronthing",
-  "short_name": "cronthing",
+  "name": "Cronthing",
+  "short_name": "Cronthing",
   "description": "One schedule for your AI agents, run on your own machines and shown in your calendar app.",
   "start_url": "/",
   "scope": "/",
