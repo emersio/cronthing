@@ -127,5 +127,5 @@ The hub listens on loopback. `hubListener` in `server.ts` sorts each request by 
 
 `npm test` runs the tests with Node's test runner on Linux and macOS. They start real hubs on free ports with temporary
 databases, and stand-ins for `claude` and `codex`. `npm run typecheck` checks the types. `scripts/smoke.sh` takes jobs
-through a hub and a remote runner, from the source or from the compiled binary. `release.yml` runs all three on every
-platform it builds.
+through a hub and a remote runner, from the source or from the compiled binary. `ci.yml` runs all three on every pull
+request, on Linux, and `release.yml` on every platform it builds.

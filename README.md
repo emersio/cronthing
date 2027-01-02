@@ -92,7 +92,7 @@ npm run build:binary
 scripts/smoke.sh dist/cronthing
 ```
 
-The smoke script starts a hub and a remote runner in a temporary directory, takes jobs through them and cleans up after itself.
+The smoke script starts a hub and a remote runner in a temporary directory, takes jobs through them and cleans up after itself. Every pull request runs these checks.
 
 `npm run build:guide` writes `website/guide.html` from `docs/reference.md` and `scripts/guide-template.html`. Change those two, never the page itself; the tests fail when the page is stale.
 
